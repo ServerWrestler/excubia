@@ -99,3 +99,45 @@ private let sampleNDJSON = """
         #expect(kind("xpc connection invalidated") == .activity)
     }
 }
+
+/// XProtect Remediator result reports, in the exact shape seen on real Macs
+/// (this project's development Mac for the clean results; published logs for
+/// the threat results, see docs/development.md).
+@Suite struct RemediatorReportTests {
+    private func kind(_ message: String) -> XProtectLogEntry.Kind {
+        XProtectLogEntry.Kind.classify(message)
+    }
+
+    @Test func cleanResultIsScanActivityNotADetection() {
+        #expect(kind(#"{"status_message":"NoThreatDetected","status_code":20,"caused_by":[],"execution_duration":9.59634780883789e-05}"#) == .scan)
+        #expect(kind(#"{"caused_by":[],"status_code":20,"status_message":"NoThreatDetected"}"#) == .scan)
+    }
+
+    @Test func threatResultIsADetection() {
+        // Shape from a BadGacha detection posted on Apple's developer forums.
+        #expect(kind(#"{"status_message":"ThreatDetected","execution_duration":3.3020973205566406e-05,"status_code":21,"caused_by":[]}"#) == .detection)
+        #expect(kind(#"{"caused_by":[],"status_code":21}"#) == .detection)
+        #expect(kind(#"{"status_message":"ThreatDetected"}"#) == .detection)
+    }
+
+    @Test func remediationResultsAreDetections() {
+        #expect(kind(#"{"status_message":"FailedToRemediate","status_code":24}"#) == .detection)
+        #expect(kind(#"{"status_message":"RemediationSucceeded","status_code":22}"#) == .detection)
+    }
+
+    @Test func scanProblemsAreNotDetections() {
+        #expect(kind(#"{"caused_by":[],"status_message":"PluginCanceled","status_code":30}"#) == .scan)
+        #expect(kind(#"{"caused_by":[],"status_message":"BadPluginServiceSignature","status_code":31}"#) == .scan)
+        #expect(kind(#"{"caused_by":[],"status_message":"Unknown","status_code":31}"#) == .scan)
+    }
+
+    @Test func camelCasePlainTextIsCaughtToo() {
+        #expect(kind("BadGacha ThreatDetected") == .detection)
+        #expect(kind("Pirrit NoThreatDetected status_code 20") != .detection)
+    }
+
+    @Test func nonReportMessagesAreUntouched() {
+        #expect(RemediatorReport(message: "http_status_code=200") == nil)
+        #expect(RemediatorReport(message: "XProtectRemediatorMRTv3 launched") == nil)
+    }
+}

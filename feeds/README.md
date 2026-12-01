@@ -35,11 +35,14 @@ Fetched entries sit alongside your own and never replace them.
   its baseline away.
 - **Don't set `source`.** The fetcher tags every fetched entry as remote
   regardless of what the feed says.
-- **Fetch limits** (enforced by `WatchlistFetcher`): 200 entries, 32
-  patterns per entry, 512 characters per pattern, HTTPS only. One wrong
-  field type rejects the whole feed, not just that entry.
+- **Fetch limits** (enforced by `WatchlistFetcher`): 1 MB per feed, 200
+  entries, 32 patterns per entry, 512 characters per pattern, HTTPS only.
+  One wrong field type rejects the whole feed, not just that entry.
 - **Scan limits** (enforced by `WatchlistChecker`): 500 files per entry,
-  text files up to 1 MB, 2 s regex budget per file.
+  text files up to 1 MB, 2 s regex budget per file. The budget is enforced
+  while a pattern is matching, so a pattern with catastrophic backtracking
+  is cut off and reported as "content scan timed out" instead of hanging the
+  check.
 - **Alert semantics.** `onPresence` alerts for every file the target
   resolves to, so it is only right for paths that should not exist. For
   directories that legitimately hold files, use `onMatch` patterns.

@@ -316,6 +316,13 @@ final class DashboardModel {
                 + "\(watchlist.remoteEntryCount) from the feed")
             return
         }
+        // EXCUBIA_UITEST_DETECTIONS: open the Detections pane (pair with
+        // EXCUBIA_FAKE_SWEEP_FAILURE to see the failed-sweep state).
+        if ProcessInfo.processInfo.environment["EXCUBIA_UITEST_DETECTIONS"] != nil {
+            section = .detections
+            stamp("Detections: \(monitor.count) active, \(monitor.dismissedCount) dismissed")
+            return
+        }
         // Click through a spread of real events — including older ones whose
         // files are long gone, which is the user's reported failure case.
         guard let candidates = try? store.recentEvents(limit: 60), !candidates.isEmpty else {

@@ -17,8 +17,8 @@ machinery on screen, loudly, when something is found.
 **What it does:**
 
 - **Watches.** Sweeps XProtect's activity in the background. A detection
-  turns the menu bar shield red, banners the popover, and files into a
-  Detections pane.
+  turns the menu bar shield red, posts a notification, and files into a
+  Detections pane, where it stays until you dismiss it.
 - **Explains.** Every quarantine event on your Mac: what was downloaded, by
   which app, from where. Drill down to the file on disk, today's Gatekeeper
   verdict, its code-signature chain, and the log activity around the moment
@@ -75,7 +75,7 @@ independent and not endorsed by either.
 ## Next ideas
 
 - `log stream` for live tailing instead of polled `log show`
-- Notifications on new quarantine events and new detections
+- Notifications on new quarantine events (new findings already notify)
 - Drop-a-file-to-verify: `spctl`/`codesign` verdict for any file
 - More scan engines behind `ScanEngine` (YARA, rkhunter). File-on-write
   monitoring stays out of scope (it needs an Endpoint Security entitlement)

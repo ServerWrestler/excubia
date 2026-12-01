@@ -190,6 +190,31 @@ struct FakeApps {
         #expect(try store.auditLog.firstBrokenLine() == nil)
     }
 
+    /// Unenroll then re-enroll against the same feed must not replay jobs
+    /// that already ran (e.g. re-remove an app the user restored).
+    @Test func reEnrollingDoesNotReplayFinishedJobs() throws {
+        let apps = try FakeApps()
+        defer { apps.cleanup() }
+        let bundle = try apps.make("BadTool", bundleID: "com.example.bad")
+        let store = AgentStore(root: apps.root.appendingPathComponent("agent"))
+        try store.saveEnrollment(f.enrollment())
+        var remover = apps.remover()
+        remover.holdingDirectory = store.holdingDirectory
+        let agent = Agent(store: store, deviceID: f.deviceID, remover: remover)
+        let job = f.job(action: RemoveAppAction(bundleID: "com.example.bad", teamID: nil, allowUnsigned: true))
+        let feed = try JobFeed.encode([f.envelope(job, signedBy: [f.keyA])])
+
+        _ = try agent.process(feedData: feed, now: f.now)
+        _ = try agent.restore(jobID: job.id)
+        #expect(FileManager.default.fileExists(atPath: bundle.path))
+
+        try store.removeEnrollment()
+        try store.saveEnrollment(f.enrollment())
+        let again = try agent.process(feedData: feed, now: f.now.addingTimeInterval(60))
+        #expect(again[0].kind == .ignored(.alreadyRan))
+        #expect(FileManager.default.fileExists(atPath: bundle.path))
+    }
+
     @Test func refusesToRunWithACorruptLedger() throws {
         let apps = try FakeApps()
         defer { apps.cleanup() }

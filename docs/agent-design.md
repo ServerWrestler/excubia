@@ -190,7 +190,9 @@ An MSP enrolls a Mac with an enrollment file:
 
 The agent's device ID is the Mac's hardware UUID (`excubia-agent id` prints
 it), so the MSP can target jobs. Unenrolling (`excubia-agent unenroll`)
-removes the enrollment, keys, and ledger; the audit log is kept.
+removes the enrollment and keys. The audit log and the replay ledger are
+kept: without the ledger, re-enrolling against the same feed would run every
+unexpired job again, for example removing an app the user had restored.
 
 Phase 2 moves enrollment into a root-owned location and lets it arrive as
 an MDM configuration profile, so a user can't swap the pinned keys.

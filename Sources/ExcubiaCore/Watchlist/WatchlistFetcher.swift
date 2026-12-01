@@ -7,6 +7,7 @@ public enum WatchlistFetchError: Error, LocalizedError, Equatable {
     case tooManyEntries(count: Int, limit: Int)
     case tooManyPatterns(entry: String, count: Int, limit: Int)
     case patternTooLong(entry: String, length: Int, limit: Int)
+    case feedTooLarge(bytes: Int, limit: Int)
 
     public var errorDescription: String? {
         switch self {
@@ -22,6 +23,8 @@ public enum WatchlistFetchError: Error, LocalizedError, Equatable {
             "Entry \"\(entry)\" has \(count) patterns (limit \(limit))"
         case .patternTooLong(let entry, let length, let limit):
             "Entry \"\(entry)\" has a \(length)-character pattern (limit \(limit))"
+        case .feedTooLarge(let bytes, let limit):
+            "Feed is \(bytes) bytes (limit \(limit))"
         }
     }
 }
@@ -35,6 +38,8 @@ public struct WatchlistFetcher: Sendable {
     public static let maxEntries = 200
     public static let maxPatternsPerEntry = 32
     public static let maxPatternLength = 512
+    /// Same cap as Excubia Agent's job feeds. The example feed is ~25 KB.
+    public static let maxBytes = 1_048_576
     public static let timeout: TimeInterval = 30
 
     private let session: URLSession
@@ -57,6 +62,7 @@ public struct WatchlistFetcher: Sendable {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw WatchlistFetchError.badResponse(http.statusCode)
         }
+        try Self.checkSize(data.count)
 
         let file: WatchlistFile
         do {
@@ -70,6 +76,12 @@ public struct WatchlistFetcher: Sendable {
             var tagged = entry
             tagged.source = .remote(url: url.absoluteString)
             return tagged
+        }
+    }
+
+    static func checkSize(_ bytes: Int) throws {
+        guard bytes <= maxBytes else {
+            throw WatchlistFetchError.feedTooLarge(bytes: bytes, limit: maxBytes)
         }
     }
 

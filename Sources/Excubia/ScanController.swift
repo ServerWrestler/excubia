@@ -162,6 +162,9 @@ final class ScanController {
             case .finished(let finished):
                 summary = finished
                 statusLine = nil
+                // Only a scan that ran to completion can show a dismissed
+                // threat is gone.
+                monitor.setScanFindings(threats, passComplete: finished.errorMessage == nil)
             }
         }
         isScanning = false

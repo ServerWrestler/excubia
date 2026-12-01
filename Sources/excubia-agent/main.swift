@@ -13,7 +13,7 @@ let usage = """
       poll [--file <feed>]    fetch the feed (or read a local file), run jobs
       log [--verify]          show the audit log; --verify checks its hash chain
       restore <job-id>        put back apps a removeApp job moved to holding
-      unenroll                remove enrollment, keys and ledger (keeps the log)
+      unenroll                remove enrollment and keys (keeps the log and ledger)
 
     Data lives in ~/Library/Application Support/Excubia Agent
     (override with EXCUBIA_AGENT_HOME).
@@ -121,7 +121,7 @@ do {
 
     case "unenroll":
         try store.removeEnrollment()
-        print("Unenrolled. The audit log and any held apps were kept in \(store.root.path).")
+        print("Unenrolled. The audit log, replay ledger and any held apps were kept in \(store.root.path).")
 
     default:
         print(usage)

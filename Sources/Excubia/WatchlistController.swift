@@ -243,6 +243,9 @@ final class WatchlistController {
                     break
                 }
             }
+            // A finished pass settles which dismissed alerts still apply; a
+            // cancelled one proves nothing about the entries it skipped.
+            monitor.setFileMonitorFindings(alerts, passComplete: !Task.isCancelled)
             saveState()
             lastCheck = Date()
             checkProgress = nil

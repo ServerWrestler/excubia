@@ -36,10 +36,15 @@ public struct AgentStore: Sendable {
         try write(encoder.encode(enrollment), to: enrollmentURL)
     }
 
+    /// Removes the enrollment (and with it the pinned keys). The replay
+    /// ledger is kept on purpose: deleting it would let every unexpired job
+    /// in the feed run again after a re-enroll, for example removing an app
+    /// a second time after it was restored. Ledger entries expire with their
+    /// jobs, so keeping it costs nothing.
     public func removeEnrollment() throws {
         let fm = FileManager.default
-        for url in [enrollmentURL, ledgerURL] where fm.fileExists(atPath: url.path) {
-            try fm.removeItem(at: url)
+        if fm.fileExists(atPath: enrollmentURL.path) {
+            try fm.removeItem(at: enrollmentURL)
         }
     }
 

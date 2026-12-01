@@ -117,7 +117,7 @@ Nothing is deleted.
 excubia-agent log            # what ran, why, and who signed it
 excubia-agent log --verify   # check the audit log's hash chain
 excubia-agent restore <job id>
-excubia-agent unenroll       # keeps the log and any held apps
+excubia-agent unenroll       # keeps the log, the replay ledger, and any held apps
 ```
 
 ## Phase 1 limits
