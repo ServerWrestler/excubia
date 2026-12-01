@@ -2,31 +2,49 @@
 import PackageDescription
 
 let package = Package(
-    name: "xVigil",
+    name: "excubia",
     platforms: [.macOS(.v15)],
     targets: [
         // Core: quarantine database access, XProtect log parsing, system status.
-        // Pure-read by design — active scanning lives in xVigilScan.
-        .target(name: "xVigilCore"),
+        // Pure-read by design — active scanning lives in ExcubiaScan.
+        .target(name: "ExcubiaCore"),
         // On-demand scanning: ScanEngine protocol + detected engine backends.
-        .target(name: "xVigilScan", dependencies: ["xVigilCore"]),
+        .target(name: "ExcubiaScan", dependencies: ["ExcubiaCore"]),
         // Menu bar app.
         .executableTarget(
-            name: "xVigil",
-            dependencies: ["xVigilCore", "xVigilScan"]
+            name: "Excubia",
+            dependencies: ["ExcubiaCore", "ExcubiaScan"]
         ),
         // CLI harness for prototyping the data layer without the UI.
         .executableTarget(
-            name: "xvigil-cli",
-            dependencies: ["xVigilCore", "xVigilScan"]
+            name: "excubia-cli",
+            dependencies: ["ExcubiaCore", "ExcubiaScan"]
+        ),
+        // Excubia Agent (MSP product, see docs/agent-design.md): verifies
+        // and runs signed jobs. Deliberately NOT a dependency of the menu
+        // bar app, which stays report-only.
+        .target(name: "ExcubiaAgent"),
+        // Mac-side agent CLI: enroll, poll, log, restore.
+        .executableTarget(
+            name: "excubia-agent",
+            dependencies: ["ExcubiaAgent"]
+        ),
+        // Operator-side tool: keygen, new, sign, feed, inspect.
+        .executableTarget(
+            name: "excubia-jobs",
+            dependencies: ["ExcubiaAgent"]
         ),
         .testTarget(
-            name: "xVigilCoreTests",
-            dependencies: ["xVigilCore"]
+            name: "ExcubiaAgentTests",
+            dependencies: ["ExcubiaAgent"]
         ),
         .testTarget(
-            name: "xVigilScanTests",
-            dependencies: ["xVigilScan"]
+            name: "ExcubiaCoreTests",
+            dependencies: ["ExcubiaCore"]
+        ),
+        .testTarget(
+            name: "ExcubiaScanTests",
+            dependencies: ["ExcubiaScan"]
         ),
     ]
 )
