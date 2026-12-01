@@ -1,6 +1,6 @@
 # Example remote feed: macOS persistence and tampering
 
-`macos-persistence-example.json` is a reference feed in the format xVigil's
+`macos-persistence-example.json` is a reference feed in the format Excubia's
 File Monitor fetches from a remote HTTPS URL. It watches the places macOS
 malware and intruders most often use to persist, escalate, or weaken
 defenses. It doubles as a worked example of the feed schema.
@@ -9,10 +9,10 @@ To use it, open the dashboard's **File Monitor**, paste this URL into
 **Remote source**, and click **Fetch now**:
 
 ```
-https://raw.githubusercontent.com/ServerWrestler/xVigil/main/feeds/macos-persistence-example.json
+https://raw.githubusercontent.com/ServerWrestler/excubia/main/feeds/macos-persistence-example.json
 ```
 
-Report-only, like everything in xVigil: nothing is quarantined or deleted.
+Report-only, like everything in Excubia: nothing is quarantined or deleted.
 Fetched entries sit alongside your own and never replace them.
 
 ## Schema
@@ -43,7 +43,7 @@ Fetched entries sit alongside your own and never replace them.
 - **Alert semantics.** `onPresence` alerts for every file the target
   resolves to, so it is only right for paths that should not exist. For
   directories that legitimately hold files, use `onMatch` patterns.
-- **Globs that match nothing are silent**, and so are directories xVigil
+- **Globs that match nothing are silent**, and so are directories Excubia
   can't list. A glob into a root-only directory never fires.
 
 ## Editing the example feed
@@ -87,12 +87,12 @@ Each entry's `notes` carries a severity (High/Medium), a MITRE ATT&CK ID where
 one applies, and the known false-positive sources.
 
 There is no crontab entry. User crontabs live in `/var/at/tabs`, which is
-root-only, so xVigil can never list it, and a rule that can't fire would
+root-only, so Excubia can never list it, and a rule that can't fire would
 read as "no crontabs found".
 
 ## Verified on a live Mac
 
-Run with xVigil's checker on macOS 27.2.1, a developer Mac with Homebrew and
+Run with Excubia's checker on macOS 27.2.1, a developer Mac with Homebrew and
 Xcode:
 
 - All 35 entries checked 51 files and raised **no alerts** and no errors.
@@ -127,7 +127,7 @@ These came up while building the feed. They are limits of the current
    `com.apple.loginwindow.plist` and any `defaults`-written launch plist are
    invisible to content patterns. Decoding plists to XML before scanning
    would fix this.
-4. **Unlistable directories.** A glob into a directory xVigil can't read
+4. **Unlistable directories.** A glob into a directory Excubia can't read
    is silent, the same as one that matched nothing. Reporting it as an
    error would make gaps like `/var/at/tabs` visible.
 5. **Root-only files.** `/etc/sudoers` and `/etc/sudoers.d/*` can't be
