@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds a distributable xVigil.app into dist/ and zips it.
+# Builds a distributable "Excubia Malware Monitor.app" into dist/ and zips it.
 #
 #   scripts/make-app.sh [version]     e.g. scripts/make-app.sh 0.1.0
 #
@@ -14,30 +14,30 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 # Monotonic build number so update tooling can order releases.
 BUILD_NUMBER=$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)
 DIST="$ROOT/dist"
-APP="$DIST/xVigil.app"
+APP="$DIST/Excubia Malware Monitor.app"
 
 cd "$ROOT"
 
 echo "Building release binary (universal)…"
 if swift build -c release --arch arm64 --arch x86_64 >/dev/null 2>&1; then
-    BIN=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/xVigil
+    BIN=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Excubia
 else
     echo "Universal build unavailable; building for this machine's architecture only."
     swift build -c release >/dev/null
-    BIN=$(swift build -c release --show-bin-path)/xVigil
+    BIN=$(swift build -c release --show-bin-path)/Excubia
 fi
 
 echo "Assembling ${APP#$ROOT/}…"
 rm -rf "$DIST"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/xVigil"
+cp "$BIN" "$APP/Contents/MacOS/Excubia"
 
 # The binary draws its own icon; dump it and build the .icns from it so the
 # Dock, Cmd-Tab, and Finder all show the same shield.
 echo "Building icon…"
 ICON_PNG="$DIST/icon-1024.png"
 ICONSET="$DIST/AppIcon.iconset"
-if XVIGIL_DUMP_ICON="$ICON_PNG" "$APP/Contents/MacOS/xVigil" && [ -f "$ICON_PNG" ]; then
+if EXCUBIA_DUMP_ICON="$ICON_PNG" "$APP/Contents/MacOS/Excubia" && [ -f "$ICON_PNG" ]; then
     mkdir -p "$ICONSET"
     for spec in "16 icon_16x16.png" "32 icon_16x16@2x.png" "32 icon_32x32.png" \
         "64 icon_32x32@2x.png" "128 icon_128x128.png" "256 icon_128x128@2x.png" \
@@ -58,11 +58,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>      <string>en</string>
-    <key>CFBundleExecutable</key>             <string>xVigil</string>
-    <key>CFBundleIdentifier</key>             <string>io.github.serverwrestler.xVigil</string>
+    <key>CFBundleExecutable</key>             <string>Excubia</string>
+    <key>CFBundleIdentifier</key>             <string>io.github.serverwrestler.excubia</string>
     <key>CFBundleInfoDictionaryVersion</key>  <string>6.0</string>
-    <key>CFBundleName</key>                   <string>xVigil</string>
-    <key>CFBundleDisplayName</key>            <string>xVigil</string>
+    <key>CFBundleName</key>                   <string>Excubia</string>
+    <key>CFBundleDisplayName</key>            <string>Excubia Malware Monitor</string>
     <key>CFBundlePackageType</key>            <string>APPL</string>
     <key>CFBundleIconFile</key>               <string>AppIcon</string>
     <key>CFBundleShortVersionString</key>     <string>$VERSION</string>
@@ -79,7 +79,7 @@ echo "Signing (ad-hoc)…"
 xattr -cr "$APP"
 codesign --force --sign - "$APP"
 
-ZIP="$DIST/xVigil-$VERSION.zip"
+ZIP="$DIST/Excubia-Malware-Monitor-$VERSION.zip"
 echo "Zipping…"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
