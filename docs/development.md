@@ -2,16 +2,20 @@
 
 ## Layout
 
-- `Sources/xVigilCore/`: data layer that never modifies the security state
+- `Sources/ExcubiaCore/`: data layer that never modifies the security state
   it observes (quarantine DB, XProtect log parsing, system status, watchlist
-  models/store/checker/fetcher; the store writes only xVigil's own config)
-- `Sources/xVigilScan/`: on-demand scanning (`ScanEngine` protocol, ClamAV
+  models/store/checker/fetcher; the store writes only Excubia's own config)
+- `Sources/ExcubiaScan/`: on-demand scanning (`ScanEngine` protocol, ClamAV
   backend) and the ClamAV update flow (`ClamAVMaintenance`)
-- `Sources/xVigil/`: menu bar app + dashboard (SwiftUI)
-- `Sources/xvigil-cli/`: CLI harness for the data layer
+- `Sources/Excubia/`: menu bar app + dashboard (SwiftUI)
+- `Sources/excubia-cli/`: CLI harness for the data layer
+- `Sources/ExcubiaAgent/`, `Sources/excubia-agent/`, `Sources/excubia-jobs/`:
+  Excubia Agent, the MSP component that runs signed jobs
+  ([design](agent-design.md), [guide](agent.md)). Not linked into the
+  menu bar app.
 - `Tests/`: unit tests against fixture data
 - `scripts/make-app.sh <version>`: builds, signs (ad-hoc), and zips
-  `dist/xVigil.app`
+  `dist/Excubia Malware Monitor.app`
 - `feeds/`: example remote watchlist feed, its test samples, and schema
   notes (see [feeds/README.md](../feeds/README.md))
 - `scripts/gen-example-feed.py`: source of truth for the example feed;
@@ -24,35 +28,40 @@
 ## CLI harness
 
 ```sh
-swift run xVigil                    # menu bar app
-swift test                          # unit tests
+swift run Excubia                    # menu bar app
+swift test                           # unit tests
 
-swift run xvigil-cli status         # Gatekeeper + XProtect versions
-swift run xvigil-cli quarantine 20  # recent quarantine events
-swift run xvigil-cli agents         # event counts by downloading app
-swift run xvigil-cli xprotect-log 2h
-swift run xvigil-cli activities 12h # log entries grouped into activities
-swift run xvigil-cli enrich         # locate file + verdicts for newest event
-swift run xvigil-cli engine         # ClamAV availability + signature age
-swift run xvigil-cli scan ~/Downloads   # on-demand scan (report-only)
+swift run excubia-cli status         # Gatekeeper + XProtect versions
+swift run excubia-cli quarantine 20  # recent quarantine events
+swift run excubia-cli agents         # event counts by downloading app
+swift run excubia-cli xprotect-log 2h
+swift run excubia-cli activities 12h # log entries grouped into activities
+swift run excubia-cli enrich         # locate file + verdicts for newest event
+swift run excubia-cli engine         # ClamAV availability + signature age
+swift run excubia-cli scan ~/Downloads   # on-demand scan (report-only)
 ```
 
 Debug-only harnesses run inside the real GUI process:
 
-- `XVIGIL_SMOKE=1 .build/debug/xVigil`: headless self-check of the
+- `EXCUBIA_SMOKE=1 .build/debug/Excubia`: headless self-check of the
   dashboard's data paths (one event, every pane).
-- `XVIGIL_UITEST=1 .build/debug/xVigil`: opens the dashboard and selects a
+- `EXCUBIA_UITEST=1 .build/debug/Excubia`: opens the dashboard and selects a
   spread of real events in turn, logging how long each takes to resolve.
   Use this for anything the user sees: model-level checks pass happily while
   the view is broken (see the `.task(id:)` note below).
-- `XVIGIL_UITEST=1 XVIGIL_UITEST_UPDATE=1 XVIGIL_FAKE_PREFIX=<dir>
-  .build/debug/xVigil`: opens the Scan pane and runs the ClamAV update
+- `EXCUBIA_UITEST=1 EXCUBIA_UITEST_UPDATE=1 EXCUBIA_FAKE_PREFIX=<dir>
+  .build/debug/Excubia`: opens the Scan pane and runs the ClamAV update
   against a scripted fake Homebrew prefix (`<dir>/bin/brew`,
   `<dir>/bin/freshclam`, `<dir>/etc/clamav/freshclam.conf`), so the flow can
   be exercised and screenshotted without touching the real install.
 
 ## Implementation notes
 
+- The app was called xVigil until December 2026. `LegacyMigration` (in
+  ExcubiaCore) runs once at launch, before any controller reads settings: it
+  copies the `io.github.serverwrestler.xVigil` (and unbundled `xVigil`)
+  preferences and `~/Library/Application Support/xVigil` to the new names.
+  It copies rather than moves and never overwrites newer values.
 - `LSQuarantineTimeStamp` is seconds since the Core Data reference date
   (2001-01-01); `Date(timeIntervalSinceReferenceDate:)` decodes it directly.
 - On recent macOS versions the quarantine DB's URL and sender columns are
@@ -90,7 +99,7 @@ Debug-only harnesses run inside the real GUI process:
   identity `.id` establishes, so it runs once and never re-runs when `x`
   changes. The quarantine detail pane needs `.task(id: event.id)`; without
   it, selecting a second event never starts its lookups and the pane spins
-  forever. No model-level test catches this, so verify with `XVIGIL_UITEST`.
+  forever. No model-level test catches this, so verify with `EXCUBIA_UITEST`.
 
 ## Repo hygiene
 

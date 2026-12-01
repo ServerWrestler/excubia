@@ -1,8 +1,8 @@
-# The xVigil Dashboard
+# The Excubia Dashboard
 
 Open it from the menu bar shield → **Dashboard…**, or by clicking the red
 detections banner.
-While the dashboard is open, xVigil shows a Dock icon; close it and the app
+While the dashboard is open, Excubia shows a Dock icon; close it and the app
 returns to the menu bar. Six sections in the sidebar:
 
 ## Detections
@@ -65,7 +65,7 @@ signatures get a warning, because they give false confidence.
 
 Pick folders, scan on demand, or enable the daily/weekly schedule. Findings
 stream in live, feed the Detections pane and red shield, and are
-**report-only**: xVigil tells you what it found and where; it never
+**report-only**: Excubia tells you what it found and where; it never
 quarantines or deletes anything.
 
 **Keeping ClamAV current.** When Homebrew and ClamAV are both installed, an
@@ -77,7 +77,7 @@ scheduled ones, are held while an update runs. It needs a network connection
 and only ever runs when you click it.
 
 If Homebrew or ClamAV is missing, the pane says so and suggests installing
-it. xVigil never installs software itself. If Homebrew's `freshclam` has no
+it. Excubia never installs software itself. If Homebrew's `freshclam` has no
 configuration yet, the pane explains how to create it.
 
 ## File Monitor
@@ -95,7 +95,7 @@ A file watchlist combining four checks per entry:
    (skips binaries and files over 1 MB).
 
 Entries are yours (created in the pane, stored in
-`~/Library/Application Support/xVigil/watchlist.json`, hand-editable) or
+`~/Library/Application Support/Excubia/watchlist.json`, hand-editable) or
 fetched from a remote HTTPS feed, an IOC list you or your team publish.
 [`feeds/`](../feeds/README.md) has an example feed covering macOS
 persistence locations, with the schema and a validator.

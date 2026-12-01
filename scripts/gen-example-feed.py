@@ -102,7 +102,7 @@ add("periodic-local", "/etc/[dwm]*ly.local", "Persistence: periodic *.local over
 add("emond", "/etc/emond.d/rules/*.plist", "Persistence: emond rule runs a command",
     "High. MITRE T1546.014. Event Monitor was removed in macOS Ventura. Matches RunCommand actions, the persistence mechanism; "
     "the stock SampleRules.plist that can survive upgrades does not use one.", [r"<string>\s*RunCommand\s*</string>"])
-# No crontab entry: /var/at/tabs is root-only (mode 700), so xVigil can never
+# No crontab entry: /var/at/tabs is root-only (mode 700), so Excubia can never
 # list it, and a rule that can't fire would look like "no crontabs found".
 add("folder-actions", "~/Library/Scripts/Folder Action Scripts/*", "Persistence: user Folder Action script exists",
     "Medium. MITRE T1546 (event-triggered execution; Folder Actions have no dedicated sub-technique). Folder Action Scripts in the user Library are not present by default.", conds=["onPresence"])

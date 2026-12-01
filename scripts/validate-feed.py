@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an xVigil remote watchlist feed against the app's fetch-time limits.
+"""Validate an Excubia remote watchlist feed against the app's fetch-time limits.
 
 Mirrors WatchlistFetcher.validate (entry/pattern caps) and the WatchlistEntry
 schema. Regexes are compiled with Python's `re` as an approximation of
