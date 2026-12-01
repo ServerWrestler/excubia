@@ -1,17 +1,23 @@
 import AppKit
+import ExcubiaCore
 import SwiftUI
 
 @main
 struct ExcubiaApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var model = ExcubiaModel()
+    @State private var model: ExcubiaModel
     @State private var monitor: DetectionMonitor
     @State private var scanner: ScanController
     @State private var watchlist: WatchlistController
-    @State private var updates = UpdateChecker()
+    @State private var updates: UpdateChecker
     @State private var dashboard: DashboardModel
 
     init() {
+        // Before any controller reads its settings: bring over preferences
+        // and the watchlist folder from the xVigil name, once.
+        LegacyMigration.runIfNeeded()
+        _model = State(initialValue: ExcubiaModel())
+        _updates = State(initialValue: UpdateChecker())
         let monitor = DetectionMonitor()
         let scanner = ScanController(monitor: monitor)
         let watchlist = WatchlistController(monitor: monitor)
