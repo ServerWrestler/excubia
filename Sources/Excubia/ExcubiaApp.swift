@@ -46,7 +46,8 @@ struct ExcubiaApp: App {
             MenuBarView(model: model, dashboard: dashboard, monitor: monitor, updates: updates)
         } label: {
             MenuBarLabel(
-                monitor: monitor, scanner: scanner, watchlist: watchlist, updates: updates)
+                monitor: monitor, scanner: scanner, watchlist: watchlist, updates: updates,
+                dashboard: dashboard)
         }
         .menuBarExtraStyle(.window)
 
@@ -88,13 +89,27 @@ private struct MenuBarLabel: View {
     let scanner: ScanController
     let watchlist: WatchlistController
     let updates: UpdateChecker
+    let dashboard: DashboardModel
+    @Environment(\.openWindow) private var openWindow
+
+    /// Red when something was found; an outlined warning shield when the
+    /// XProtect sweep is failing, because then quiet isn't an all-clear.
+    private var symbol: String {
+        if monitor.count > 0 { return "exclamationmark.shield.fill" }
+        if monitor.sweepError != nil { return "exclamationmark.shield" }
+        return "shield.lefthalf.filled"
+    }
 
     var body: some View {
-        Image(systemName: monitor.count > 0
-            ? "exclamationmark.shield.fill"
-            : "shield.lefthalf.filled")
+        Image(systemName: symbol)
             .foregroundStyle(monitor.count > 0 ? .red : .primary)
             .onAppear {
+                // The label lives as long as the app, so it can hand the
+                // notifier a way to open the dashboard on click.
+                monitor.notifier.openDetections = { [dashboard, openWindow] in
+                    dashboard.section = .detections
+                    openWindow(id: "dashboard")
+                }
                 monitor.start()
                 scanner.start()
                 watchlist.start()

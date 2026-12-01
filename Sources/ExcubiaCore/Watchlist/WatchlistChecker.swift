@@ -259,7 +259,8 @@ public struct WatchlistChecker: Sendable {
     /// wall-clock budget between patterns as a ReDoS guard.
     static func scanContent(
         atPath path: String,
-        regexes: [(pattern: String, regex: NSRegularExpression)]
+        regexes: [(pattern: String, regex: NSRegularExpression)],
+        budget: TimeInterval = contentScanBudget
     ) -> (matched: [String], error: String?) {
         let fm = FileManager.default
         guard let attributes = try? fm.attributesOfItem(atPath: path),
@@ -277,14 +278,38 @@ public struct WatchlistChecker: Sendable {
         guard let text = String(data: data, encoding: .utf8) else { return ([], nil) }
 
         var matched: [String] = []
-        let deadline = Date().addingTimeInterval(contentScanBudget)
+        let deadline = Date().addingTimeInterval(budget)
         let range = NSRange(text.startIndex..., in: text)
         for (pattern, regex) in regexes {
-            if Date() > deadline { return (matched, "content scan timed out") }
-            if regex.firstMatch(in: text, range: range) != nil {
-                matched.append(pattern)
+            switch firstMatch(of: regex, in: text, range: range, deadline: deadline) {
+            case .matched: matched.append(pattern)
+            case .noMatch: break
+            case .timedOut: return (matched, "content scan timed out")
             }
         }
         return (matched, nil)
+    }
+
+    enum MatchResult { case matched, noMatch, timedOut }
+
+    /// `firstMatch` can't be interrupted, so one catastrophic pattern would
+    /// hang the pass however the budget is checked between patterns.
+    /// `.reportProgress` makes ICU call back periodically *during* matching,
+    /// which is where the deadline is enforced.
+    static func firstMatch(
+        of regex: NSRegularExpression, in text: String, range: NSRange, deadline: Date
+    ) -> MatchResult {
+        var result = MatchResult.noMatch
+        regex.enumerateMatches(in: text, options: [.reportProgress], range: range) {
+            match, _, stop in
+            if match != nil {
+                result = .matched
+                stop.pointee = true
+            } else if Date() > deadline {
+                result = .timedOut
+                stop.pointee = true
+            }
+        }
+        return result
     }
 }

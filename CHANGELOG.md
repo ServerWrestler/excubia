@@ -30,7 +30,25 @@ What changes for you:
      Items.
 - Command-line tools are renamed: `xvigil-cli` is now `excubia-cli`.
 
-Nothing else changes: the app is still report-only.
+### Also in this release
+
+- **Real XProtect Remediator detections are now recognized.** Remediator
+  reports results as `ThreatDetected` (one word), which the old keyword
+  matching missed. Excubia now reads the report's status fields.
+- **Findings stay until you dismiss them.** Detections are saved across
+  restarts and no longer drop out after the 24-hour sweep window. Dismiss
+  them one at a time or all at once; dismissed ones can be shown again.
+- **Notifications** for new findings. Clicking one opens Detections.
+- **No more false all-clear.** If Excubia can't read the XProtect logs, the
+  Detections pane, popover and menu bar shield say so instead of showing a
+  green "No detections".
+- **File Monitor safety:** the 2-second regex budget is now enforced while a
+  pattern runs, so a pathological pattern in a remote feed can't hang a
+  check, and remote feeds are capped at 1 MB.
+- **Excubia Agent:** `excubia-agent unenroll` now keeps the replay ledger,
+  so re-enrolling against the same feed can't re-run jobs that already ran.
+
+The app is still report-only.
 
 ## Earlier releases
 

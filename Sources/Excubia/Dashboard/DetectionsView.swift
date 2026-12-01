@@ -9,22 +9,74 @@ struct DetectionsListView: View {
         VStack(spacing: 0) {
             header
             Divider()
+            if let error = monitor.sweepError {
+                problemBanner(
+                    "Couldn't read the XProtect logs",
+                    detail: "XProtect detections may be missing until a sweep succeeds. "
+                        + "Scan and File Monitor results are unaffected. (\(error))")
+            }
+            if let error = monitor.storeError {
+                problemBanner("Saved findings problem", detail: error)
+            }
             List(selection: $model.selectedFindingID) {
                 if monitor.findings.isEmpty {
-                    if monitor.isSweeping && monitor.lastSweep == nil {
-                        Text("Sweeping the last 24h of XProtect logs…")
-                            .foregroundStyle(.secondary)
-                            .font(.caption)
-                    } else {
-                        Label("No detections", systemImage: "checkmark.shield")
-                            .foregroundStyle(.green)
-                    }
+                    emptyState
                 }
                 ForEach(monitor.findings) { finding in
-                    row(finding).tag(finding.id)
+                    row(finding)
+                        .tag(finding.id)
+                        .contextMenu {
+                            Button("Dismiss") { monitor.dismiss(finding) }
+                        }
                 }
             }
+            if monitor.dismissedCount > 0 {
+                Divider()
+                HStack {
+                    Text("\(monitor.dismissedCount) dismissed")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Show again") { monitor.restoreDismissed() }
+                        .font(.caption)
+                        .buttonStyle(.borderless)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+            }
         }
+    }
+
+    /// Green only when a sweep has actually succeeded. Before the first
+    /// sweep, or while sweeps fail, quiet is not an all-clear.
+    @ViewBuilder private var emptyState: some View {
+        if monitor.sweepError != nil {
+            Label("XProtect status unknown", systemImage: "questionmark.diamond")
+                .foregroundStyle(.orange)
+        } else if monitor.lastSweep == nil {
+            Text(monitor.isSweeping
+                ? "Sweeping the last 24h of XProtect logs…"
+                : "XProtect logs not swept yet")
+                .foregroundStyle(.secondary)
+                .font(.caption)
+        } else {
+            Label("No detections", systemImage: "checkmark.shield")
+                .foregroundStyle(.green)
+        }
+    }
+
+    private func problemBanner(_ title: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Label(title, systemImage: "exclamationmark.triangle.fill")
+                .font(.callout.weight(.semibold))
+            Text(detail)
+                .font(.caption)
+                .textSelection(.enabled)
+        }
+        .foregroundStyle(.orange)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(.orange.opacity(0.12))
     }
 
     private var header: some View {
@@ -34,8 +86,11 @@ struct DetectionsListView: View {
                     systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
                     .font(.callout.weight(.semibold))
+                Button("Dismiss all") { monitor.dismissAll() }
+                    .font(.caption)
+                    .buttonStyle(.borderless)
             } else {
-                Text("XProtect detections (last 24h) and scan results")
+                Text("XProtect detections, scan results and File Monitor alerts")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -90,6 +145,7 @@ struct DetectionsListView: View {
 
 struct FindingDetailView: View {
     let finding: Finding
+    let monitor: DetectionMonitor
 
     var body: some View {
         Form {
@@ -100,6 +156,9 @@ struct FindingDetailView: View {
                         value: date.formatted(date: .abbreviated, time: .standard))
                 }
                 CopyableRow(label: "Summary", value: finding.title)
+                Button("Dismiss") { monitor.dismiss(finding) }
+                    .help("Hide this finding. Scan and File Monitor findings come back "
+                        + "if a later complete pass finds them again after clearing.")
             }
             Section("Detail") {
                 Text(finding.detail)

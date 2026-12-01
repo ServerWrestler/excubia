@@ -49,6 +49,9 @@ Debug-only harnesses run inside the real GUI process:
   spread of real events in turn, logging how long each takes to resolve.
   Use this for anything the user sees: model-level checks pass happily while
   the view is broken (see the `.task(id:)` note below).
+- `EXCUBIA_UITEST=1 EXCUBIA_UITEST_DETECTIONS=1 .build/debug/Excubia`:
+  opens the Detections pane. Add `EXCUBIA_FAKE_SWEEP_FAILURE=1` to make
+  every XProtect sweep fail, which shows the "status unknown" state.
 - `EXCUBIA_UITEST=1 EXCUBIA_UITEST_UPDATE=1 EXCUBIA_FAKE_PREFIX=<dir>
   .build/debug/Excubia`: opens the Scan pane and runs the ClamAV update
   against a scripted fake Homebrew prefix (`<dir>/bin/brew`,
@@ -89,6 +92,21 @@ Debug-only harnesses run inside the real GUI process:
   which is why the update flow upgrades ClamAV before running `freshclam`.
 - `brew upgrade <formula>` exits 0 when the formula is already current, so a
   no-op upgrade is not treated as a failure.
+- XProtect Remediator logs one JSON result per scanning module (subsystem
+  `com.apple.XProtectFramework.PluginAPI`, process `XProtectRemediator<Module>`),
+  e.g. `{"status_message":"NoThreatDetected","status_code":20,"caused_by":[]}`.
+  The values are CamelCase with no spaces, so keyword matching for "threat
+  detected" misses them; `RemediatorReport` reads the fields instead. Observed
+  codes: 20 no threat, 21 ThreatDetected, 30 PluginCanceled, 31
+  BadPluginServiceSignature/Unknown (normal briefly after an XProtect update).
+  The threat samples in the tests come from logs posted publicly (Apple
+  developer forums thread 742828, eclecticlight.co), since a real detection
+  can't be produced on demand.
+- Notifications (`FindingNotifier`) need a bundled app:
+  `UNUserNotificationCenter` aborts the process when there is no bundle
+  identifier, so `swift run` builds skip them. So does the icon-dump run in
+  `make-app.sh`, which starts the binary inside a `.app` folder before its
+  Info.plist exists.
 - One logical XProtect scan run interleaves several processes, so activity
   clustering splits on time gaps only, never on process changes.
 - Nothing blocks Swift Concurrency's fixed-width cooperative pool, because

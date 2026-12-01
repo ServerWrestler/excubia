@@ -15,8 +15,36 @@ and banners the popover. You never have to open this pane to learn that
 something happened; the pane is where you investigate it.
 
 Select a finding for its source, time, full detail, and, when it points at
-a file, Reveal in Finder. An empty pane shows a green "No detections":
-verifiable quiet, not silence you have to trust.
+a file, Reveal in Finder. A green "No detections" appears only after a sweep
+has actually read the logs: verifiable quiet, not silence you have to trust.
+If the sweep can't read the unified log, the pane shows an orange "Couldn't
+read the XProtect logs" banner and "XProtect status unknown" instead, and the
+popover and menu bar shield say so too.
+
+**Findings stay until you dismiss them.** They're saved to
+`~/Library/Application Support/Excubia/findings.json`, so a detection
+survives a restart and stays listed after it ages out of the 24-hour sweep
+window. Dismiss one from its detail pane or its right-click menu, or use
+**Dismiss all**; **Show again** brings dismissed findings back.
+
+- A dismissed XProtect detection stays dismissed: each logged detection is a
+  one-off event.
+- A dismissed scan or File Monitor finding stays hidden while later scans or
+  checks keep finding the same thing. Once a complete scan or check no longer
+  finds it, the dismissal is forgotten, so if it comes back it's shown again.
+
+**Notifications.** Each new finding also posts a macOS notification (one
+summary when more than three arrive at once). Clicking it opens this pane.
+macOS asks for permission the first time Excubia has something to report.
+
+**How XProtect detections are recognized.** XProtect Remediator writes a
+short JSON result for each scanning module it runs, such as
+`{"status_message":"NoThreatDetected","status_code":20,...}`. Excubia
+reads those fields: `ThreatDetected` (code 21), any other status in the
+21–29 range, and any status about a threat or remediation count as a
+detection. Other XProtect log lines are matched against threat wording
+(malware, trojan, "threat found"). Apple doesn't document these messages,
+so treat the classification as best effort.
 
 ## Quarantine Events
 

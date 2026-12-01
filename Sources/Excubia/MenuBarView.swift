@@ -14,6 +14,9 @@ struct MenuBarView: View {
             if monitor.count > 0 {
                 detectionsBanner
             }
+            if monitor.sweepError != nil {
+                sweepFailedBanner
+            }
             if let release = updates.available {
                 updateBanner(release)
             }
@@ -67,6 +70,27 @@ struct MenuBarView: View {
             .padding(8)
             .background(.red.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
             .foregroundStyle(.red)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Orange: not a detection, but the green all-clear can't be trusted.
+    private var sweepFailedBanner: some View {
+        Button {
+            dashboard.section = .detections
+            openWindow(id: "dashboard")
+            NSApplication.shared.activate()
+        } label: {
+            HStack {
+                Image(systemName: "exclamationmark.triangle.fill")
+                Text("Couldn't read XProtect logs — detections may be missing")
+                    .font(.callout.weight(.medium))
+                Spacer()
+            }
+            .padding(8)
+            .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+            .foregroundStyle(.orange)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
