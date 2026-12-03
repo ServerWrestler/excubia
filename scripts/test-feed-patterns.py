@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the example feed's patterns and globs against its sample fixture.
 
-Reads feeds/samples/macos-persistence-example.json. Each content group lists
+Reads feeds/samples/pattern-test-samples.json. Each content group lists
 strings that must match (and must not match) every entry whose label starts
 with one of the group's prefixes. Glob samples check which file names each
 entry's target resolves.
@@ -15,7 +15,7 @@ Usage (from the repo root): scripts/test-feed-patterns.py
 import fnmatch, json, os, re, sys
 
 FEED = "feeds/macos-persistence-example.json"
-SAMPLES = "feeds/samples/macos-persistence-example.json"
+SAMPLES = "feeds/samples/pattern-test-samples.json"
 
 
 def load(path):

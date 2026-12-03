@@ -104,4 +104,32 @@ import Testing
         #expect(result.matched == ["hit"])
         #expect(result.error == nil)
     }
+
+    @Test(arguments: [
+        ("https://github.com/o/r/blob/main/feeds/a%20b.json?plain=1#L3",
+            "https://raw.githubusercontent.com/o/r/main/feeds/a%20b.json"),
+        ("https://github.com/o/r/raw/main/a.json", "https://github.com/o/r/raw/main/a.json"),
+        ("https://github.com/o/r", "https://github.com/o/r"),
+        ("https://example.com/o/r/blob/main/a.json", "https://example.com/o/r/blob/main/a.json"),
+    ])
+    func githubPageLinksBecomeRawLinks(input: String, expected: String) throws {
+        let url = try #require(URL(string: input))
+        #expect(WatchlistFetcher.rawURL(for: url).absoluteString == expected)
+    }
+
+    @Test func wrongFilesGetASpecificError() {
+        #expect(throws: WatchlistFetchError.webPage) {
+            try WatchlistFetcher.decode(Data("\n<!DOCTYPE html><html></html>".utf8))
+        }
+        #expect {
+            try WatchlistFetcher.decode(Data(#"{"comment": "test data"}"#.utf8))
+        } throws: { error in
+            if case WatchlistFetchError.notAFeed = error { true } else { false }
+        }
+        #expect {
+            try WatchlistFetcher.decode(Data(#"{"version": 1, "entries": ["#.utf8))
+        } throws: { error in
+            if case WatchlistFetchError.malformed = error { true } else { false }
+        }
+    }
 }

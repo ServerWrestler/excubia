@@ -23,6 +23,7 @@ func printUsageAndExit() -> Never {
           enrich [event-id]      Locate file + Gatekeeper/codesign verdict (default: newest event)
           engine                 ClamAV availability (installed? daemon? signature age)
           scan <path> [path…]    On-demand ClamAV scan (report-only)
+          watchlist <file.json>  Check a feed or watchlist.json once (no state kept)
         """)
     exit(64)
 }
@@ -176,6 +177,27 @@ func runScan(paths: [String]) async {
     }
 }
 
+/// One check pass over a feed file, printing alerts and problems. No prior
+/// state, so this is always a first check (integrity and new-file checks
+/// only record a baseline).
+func runWatchlist(path: String) async throws {
+    let entries = try WatchlistStore.decodeEntries(
+        from: Data(contentsOf: URL(fileURLWithPath: path)))
+    var files = 0, alerts = 0, problems = 0
+    for await event in WatchlistChecker().check(entries: entries, state: [:]) {
+        guard case .found(let finding, let entry) = event else { continue }
+        if finding.exists && finding.isProblem != true { files += 1 }
+        if finding.isAlert {
+            alerts += 1
+            print("ALERT    \(entry.label): \(finding.path) (\(finding.reasons.joined(separator: ", ")))")
+        } else if finding.isProblem == true || finding.error != nil {
+            problems += 1
+            print("PROBLEM  \(entry.label): \(finding.path): \(finding.reasons.joined(separator: ", "))")
+        }
+    }
+    print("\(entries.count) entries, \(files) files checked, \(alerts) alert(s), \(problems) problem(s)")
+}
+
 let arguments = CommandLine.arguments.dropFirst()
 guard let command = arguments.first else { printUsageAndExit() }
 
@@ -202,6 +224,9 @@ do {
         let paths = Array(arguments.dropFirst())
         if paths.isEmpty { printUsageAndExit() }
         await runScan(paths: paths)
+    case "watchlist":
+        guard let path = arguments.dropFirst().first else { printUsageAndExit() }
+        try await runWatchlist(path: path)
     default:
         printUsageAndExit()
     }

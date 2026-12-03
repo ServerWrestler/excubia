@@ -12,6 +12,10 @@ To use it, open the dashboard's **File Monitor**, paste this URL into
 https://raw.githubusercontent.com/ServerWrestler/excubia/main/feeds/macos-persistence-example.json
 ```
 
+Use that raw address. Excubia 1.5.0 and earlier can't read the link to the
+file's GitHub page (`github.com/.../blob/...`) and report malformed JSON;
+1.6.0 and later accept either.
+
 Report-only, like everything in Excubia: nothing is quarantined or deleted.
 Fetched entries sit alongside your own and never replace them.
 
@@ -27,7 +31,7 @@ Fetched entries sit alongside your own and never replace them.
       "recursive": false,
       "trackIntegrity": false,
       "contentPatterns": ["regex", "..."],
-      "alertConditions": ["onPresence" | "onAbsence" | "onChange" | "onMatch"] } ] }
+      "alertConditions": ["onPresence" | "onAbsence" | "onChange" | "onMatch" | "onNewFile"] } ] }
 ```
 
 - **Stable `id`s matter.** Integrity baselines are keyed by entry ID, and an
@@ -46,8 +50,16 @@ Fetched entries sit alongside your own and never replace them.
 - **Alert semantics.** `onPresence` alerts for every file the target
   resolves to, so it is only right for paths that should not exist. For
   directories that legitimately hold files, use `onMatch` patterns.
-- **Globs that match nothing are silent**, and so are directories Excubia
-  can't list. A glob into a root-only directory never fires.
+- **`onNewFile` needs Excubia 1.6.0 or later.** Excubia 1.5.0 and earlier
+  reject the whole feed when it uses an alert condition they don't know,
+  so this example feed doesn't use it yet. From 1.6.0 on, unknown
+  conditions are skipped instead. `validate-feed.py` warns about this.
+- **Globs that match nothing are silent.** Directories Excubia can't list
+  are not: since 1.6.0 they show up as a problem in the entry's results.
+  A glob into a root-only directory still can't fire, but it no longer
+  looks like an empty one.
+- **Content patterns see binary plists as XML** (since 1.6.0), with the
+  usual XML escaping: `&` is `&amp;`, `<` is `&lt;`.
 
 ## Editing the example feed
 
@@ -65,9 +77,10 @@ swift test --filter ExampleFeedTests
 - `validate-feed.py` checks any feed (not just this one) for schema, field
   types, limits, ID uniqueness, and that each regex compiles. Run it before
   publishing your own feed.
-- `samples/macos-persistence-example.json` holds strings each pattern must
-  and must not match, plus file names each glob must and must not resolve.
-  Every entry with patterns needs at least one sample group.
+- `samples/pattern-test-samples.json` is test data, not a feed, and can't be
+  imported. It holds strings each pattern must and must not match, plus file
+  names each glob must and must not resolve. Every entry with patterns needs
+  at least one sample group.
 - `test-feed-patterns.py` checks those samples with Python's `re`, so it
   runs without Swift.
 - `ExampleFeedTests` checks the same samples with the app's own code: its
@@ -115,26 +128,17 @@ update rewrites `sshd_config` or PAM files.
 ## What this checker cannot express yet
 
 These came up while building the feed. They are limits of the current
-`WatchlistChecker`, not of the idea:
+`WatchlistChecker`, not of the idea. Three earlier gaps are closed in 1.6.0:
+new files (`onNewFile`), binary plists (decoded to XML), and unlistable
+directories (reported as problems).
 
-1. **New file in a directory.** Integrity treats first sighting as a
-   baseline, so a brand-new LaunchAgent cannot alert unless its contents
-   match a pattern. An `onNewFile` condition (path not in the prior
-   baseline) would close the biggest gap.
-2. **Directories and bundles as targets.** Only regular files resolve, and
+1. **Directories and bundles as targets.** Only regular files resolve, and
    enumeration skips package descendants. That rules out
    `/Library/Security/SecurityAgentPlugins`, Spotlight importers, system
    extensions, and app-bundle tampering. It also misses launch agents that
    modern apps register from inside their own bundle with `SMAppService`.
-3. **Binary plists.** The NUL-byte sniff skips them, so `LoginHook` in
-   `com.apple.loginwindow.plist` and any `defaults`-written launch plist are
-   invisible to content patterns. Decoding plists to XML before scanning
-   would fix this.
-4. **Unlistable directories.** A glob into a directory Excubia can't read
-   is silent, the same as one that matched nothing. Reporting it as an
-   error would make gaps like `/var/at/tabs` visible.
-5. **Root-only files.** `/etc/sudoers` and `/etc/sudoers.d/*` can't be
+2. **Root-only files.** `/etc/sudoers` and `/etc/sudoers.d/*` can't be
    read or hashed by an unprivileged app.
-6. **Databases.** The Background Task Management database and `TCC.db` are
+3. **Databases.** The Background Task Management database and `TCC.db` are
    binary and change constantly. Endpoint Security events suit them better
    than file watching.
