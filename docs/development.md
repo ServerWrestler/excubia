@@ -39,6 +39,7 @@ swift run excubia-cli activities 12h # log entries grouped into activities
 swift run excubia-cli enrich         # locate file + verdicts for newest event
 swift run excubia-cli engine         # ClamAV availability + signature age
 swift run excubia-cli scan ~/Downloads   # on-demand scan (report-only)
+swift run excubia-cli watchlist feeds/macos-persistence-example.json  # one check pass
 ```
 
 Debug-only harnesses run inside the real GUI process:

@@ -127,6 +127,12 @@ public struct WatchlistStore: Sendable {
         entries.filter(\.source.isLocal)
     }
 
+    /// Decodes a feed or watchlist.json file's entries (for tools that check
+    /// a feed file directly, such as `excubia-cli watchlist`).
+    public static func decodeEntries(from data: Data) throws -> [WatchlistEntry] {
+        try decoder().decode(WatchlistFile.self, from: data).entries
+    }
+
     // MARK: - JSON plumbing
 
     static func decoder() -> JSONDecoder {

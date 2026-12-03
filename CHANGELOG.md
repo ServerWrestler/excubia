@@ -1,6 +1,29 @@
 # Changelog
 
-## Unreleased: renamed to Excubia Malware Monitor
+## Unreleased
+
+### File Monitor
+
+- **New file appears** (`onNewFile`): alert when a file shows up that
+  wasn't there at the previous check, such as a new launch agent, whatever
+  it contains. The first check only records what's there, and files that
+  only became visible (after granting Full Disk Access) don't count as new.
+- **Unreadable folders are reported.** A folder an entry can't list now
+  shows up as a problem in its results instead of looking empty.
+- **Binary plists are inspected.** Content patterns now see binary plists
+  (written by `defaults` and many apps) as XML, so entries like `LoginHook`
+  in `com.apple.loginwindow.plist` can match.
+- Feeds that use an alert condition this version doesn't know skip that
+  condition instead of being rejected outright.
+- **GitHub page links work as feed URLs.** A `github.com/.../blob/...` link
+  is fetched as the raw file. Other web pages, and JSON that isn't a feed,
+  now say so instead of "malformed".
+- Fixed: an existing but empty folder target was reported as missing.
+
+`onNewFile` needs this version: Excubia 1.5.0 and earlier reject a whole
+feed that uses it.
+
+## 1.5.0 (2026-12-01): renamed to Excubia Malware Monitor
 
 xVigil is now **Excubia Malware Monitor** (Excubia for short). The new name
 avoids confusion with an unrelated product. The repository moves to

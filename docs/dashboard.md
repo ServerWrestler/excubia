@@ -119,8 +119,18 @@ A file watchlist combining four checks per entry:
    changes.
 3. **Pattern targets**: globs and recursive directories (`~/Library/
    LaunchAgents/*.plist`), capped at 500 files per entry.
-4. **Content inspection**: regex search inside readable text files
-   (skips binaries and files over 1 MB).
+4. **Content inspection**: regex search inside readable text files and
+   plists (binary plists are converted to XML first; other binaries and
+   files over 1 MB are skipped).
+5. **New files**: with **New file appears** on, an entry alerts when a file
+   shows up that wasn't there at the previous check, for example a new
+   launch agent, whatever it contains. The first check only records what's
+   there.
+
+If a folder an entry points into can't be read (it needs Full Disk Access,
+or only root can read it), the entry shows that as a problem in its results
+instead of staying silent, so an unreadable folder never looks like an empty
+one.
 
 Entries are yours (created in the pane, stored in
 `~/Library/Application Support/Excubia/watchlist.json`, hand-editable) or

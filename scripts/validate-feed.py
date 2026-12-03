@@ -10,7 +10,10 @@ Usage: scripts/validate-feed.py feeds/*.json
 import json, re, sys, uuid
 
 MAX_ENTRIES, MAX_PATTERNS, MAX_PATTERN_LEN = 200, 32, 512
-CONDITIONS = {"onPresence", "onAbsence", "onChange", "onMatch"}
+CONDITIONS = {"onPresence", "onAbsence", "onChange", "onMatch", "onNewFile"}
+# Conditions older apps reject outright: Excubia 1.5.0 and earlier fail the
+# WHOLE feed on an alert condition they don't know.
+NEWER_CONDITIONS = {"onNewFile": "1.6.0"}
 TYPES = {"id": str, "target": str, "label": str, "notes": str, "recursive": bool,
          "trackIntegrity": bool, "contentPatterns": list, "alertConditions": list}
 ALLOWED = {"id", "target", "label", "notes", "recursive", "trackIntegrity", "contentPatterns", "alertConditions"}
@@ -68,6 +71,17 @@ def check(path):
             errs.append(f"{name}: onAbsence needs a literal target")
     return errs
 
+def compat_warnings(path):
+    """Conditions that make older Excubia versions reject the whole feed."""
+    try:
+        entries = json.load(open(path)).get("entries", [])
+    except Exception:
+        return []
+    used = {c for e in entries if isinstance(e, dict)
+            for c in e.get("alertConditions", []) if c in NEWER_CONDITIONS}
+    return [f"{c} needs Excubia {NEWER_CONDITIONS[c]}+; older versions reject the whole feed"
+            for c in sorted(used)]
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -76,5 +90,6 @@ if __name__ == "__main__":
         errs = check(p)
         print(f"{p}: {'OK' if not errs else 'FAILED'}")
         for e in errs: print("  -", e)
+        for w in compat_warnings(p): print("  warning:", w)
         bad += bool(errs)
     sys.exit(1 if bad else 0)

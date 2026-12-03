@@ -12,6 +12,9 @@ public enum AlertCondition: String, Codable, Sendable, CaseIterable {
     case onChange
     /// Alert if a content regex MATCHED.
     case onMatch
+    /// Alert if a file APPEARED since the previous check (first check is the
+    /// baseline). Catches a new launch agent whatever its contents.
+    case onNewFile
 
     public var label: String {
         switch self {
@@ -19,6 +22,7 @@ public enum AlertCondition: String, Codable, Sendable, CaseIterable {
         case .onAbsence: "File is missing"
         case .onChange: "File changed"
         case .onMatch: "Content matched"
+        case .onNewFile: "New file appears"
         }
     }
 }
@@ -151,9 +155,15 @@ public struct WatchlistEntry: Codable, Sendable, Identifiable, Hashable {
         let contentPatterns =
             try container.decodeIfPresent([String].self, forKey: .contentPatterns) ?? []
         self.contentPatterns = contentPatterns
-        self.alertConditions =
-            try container.decodeIfPresent([AlertCondition].self, forKey: .alertConditions)
-            ?? Self.defaultAlertConditions(
+        // Decoded as strings so a condition this version doesn't know (from
+        // a feed written for a newer Excubia) is skipped instead of failing
+        // the whole feed. If none are known, the shape-based defaults apply.
+        let rawConditions =
+            try container.decodeIfPresent([String].self, forKey: .alertConditions) ?? []
+        let known = rawConditions.compactMap(AlertCondition.init(rawValue:))
+        self.alertConditions = known.isEmpty
+            ? Self.defaultAlertConditions(
                 trackIntegrity: trackIntegrity, contentPatterns: contentPatterns)
+            : known
     }
 }

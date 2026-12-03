@@ -3,6 +3,8 @@ import Foundation
 public enum WatchlistFetchError: Error, LocalizedError, Equatable {
     case insecureURL(String)
     case badResponse(Int)
+    case webPage
+    case notAFeed(missingKey: String)
     case malformed(String)
     case tooManyEntries(count: Int, limit: Int)
     case tooManyPatterns(entry: String, count: Int, limit: Int)
@@ -15,6 +17,10 @@ public enum WatchlistFetchError: Error, LocalizedError, Equatable {
             "Refusing non-HTTPS watchlist URL: \(url)"
         case .badResponse(let code):
             "Watchlist fetch failed (HTTP \(code))"
+        case .webPage:
+            "That address is a web page, not a feed. Use the link to the raw JSON file."
+        case .notAFeed(let key):
+            "That JSON file isn't a watchlist feed (it has no \"\(key)\")."
         case .malformed(let detail):
             "Watchlist JSON is malformed: \(detail)"
         case .tooManyEntries(let count, let limit):
@@ -56,6 +62,7 @@ public struct WatchlistFetcher: Sendable {
             throw WatchlistFetchError.insecureURL(url.absoluteString)
         }
 
+        let url = Self.rawURL(for: url)
         var request = URLRequest(url: url)
         request.timeoutInterval = Self.timeout
         let (data, response) = try await session.data(for: request)
@@ -64,18 +71,44 @@ public struct WatchlistFetcher: Sendable {
         }
         try Self.checkSize(data.count)
 
-        let file: WatchlistFile
-        do {
-            file = try WatchlistStore.decoder().decode(WatchlistFile.self, from: data)
-        } catch {
-            throw WatchlistFetchError.malformed(error.localizedDescription)
-        }
-
+        let file = try Self.decode(data)
         try Self.validate(file.entries)
         return file.entries.map { entry in
             var tagged = entry
             tagged.source = .remote(url: url.absoluteString)
             return tagged
+        }
+    }
+
+    /// GitHub's page for a file (`github.com/owner/repo/blob/ref/path`) is
+    /// HTML, and it's the link people copy from the browser. Returns the raw
+    /// file's address instead; any other URL comes back unchanged.
+    static func rawURL(for url: URL) -> URL {
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+            ["github.com", "www.github.com"].contains(parts.host?.lowercased() ?? "")
+        else { return url }
+        // "", owner, repo, "blob", ref, path...
+        var path = parts.percentEncodedPath.components(separatedBy: "/")
+        guard path.count >= 6, path[3] == "blob" else { return url }
+        path.remove(at: 3)
+        parts.host = "raw.githubusercontent.com"
+        parts.percentEncodedPath = path.joined(separator: "/")
+        parts.query = nil
+        parts.fragment = nil
+        return parts.url ?? url
+    }
+
+    /// Decodes a feed, telling apart the usual wrong-address mistakes.
+    static func decode(_ data: Data) throws -> WatchlistFile {
+        do {
+            return try WatchlistStore.decoder().decode(WatchlistFile.self, from: data)
+        } catch DecodingError.keyNotFound(let key, let context) where context.codingPath.isEmpty {
+            throw WatchlistFetchError.notAFeed(missingKey: key.stringValue)
+        } catch {
+            let start = String(decoding: data.prefix(512), as: UTF8.self)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if start.hasPrefix("<") { throw WatchlistFetchError.webPage }
+            throw WatchlistFetchError.malformed(error.localizedDescription)
         }
     }
 

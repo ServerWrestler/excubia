@@ -41,7 +41,7 @@ import Testing
 
     private static func samples() throws -> Samples {
         let data = try Data(contentsOf: feedsDirectory
-            .appendingPathComponent("samples/macos-persistence-example.json"))
+            .appendingPathComponent("samples/pattern-test-samples.json"))
         return try JSONDecoder().decode(Samples.self, from: data)
     }
 

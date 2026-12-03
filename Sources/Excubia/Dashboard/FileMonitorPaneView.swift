@@ -441,7 +441,9 @@ private struct WatchlistEntryEditor: View {
                     ForEach(AlertCondition.allCases, id: \.self) { condition in
                         Toggle(condition.label, isOn: alertBinding(condition))
                     }
-                    Text("A plain existence entry alerts when the file is found (IOC-style).")
+                    Text("A plain existence entry alerts when the file is found (IOC-style). "
+                        + "\"New file appears\" compares with the previous check; the first "
+                        + "check only records what's there.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

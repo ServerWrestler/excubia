@@ -1,5 +1,5 @@
 {
-  "comment": "Positive (match) and negative (noMatch) samples for feeds/macos-persistence-example.json. Each group applies to every entry whose label starts with one of its prefixes. Run by Tests/ExcubiaCoreTests/ExampleFeedTests.swift (ICU, the app's regex engine) and scripts/test-feed-patterns.py (Python re).",
+  "comment": "Test data, not a feed: Excubia can't import this file. Positive (match) and negative (noMatch) samples for feeds/macos-persistence-example.json. Each group applies to every entry whose label starts with one of its prefixes. Run by Tests/ExcubiaCoreTests/ExampleFeedTests.swift (ICU, the app's regex engine) and scripts/test-feed-patterns.py (Python re).",
   "contentGroups": [
     {
       "name": "launchd: executable in temp, shared or hidden path",
