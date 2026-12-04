@@ -169,6 +169,9 @@ struct FileMonitorPaneView: View {
                 .textFieldStyle(.roundedBorder)
                 .font(.callout.monospaced())
                 .autocorrectionDisabled()
+            SecureField("License key", text: bindable.licenseKey, prompt: Text("Optional"))
+                .textFieldStyle(.roundedBorder)
+                .font(.callout.monospaced())
 
             HStack(spacing: 8) {
                 Button("Fetch now") {
@@ -221,7 +224,7 @@ struct FileMonitorPaneView: View {
     private var stopFollowingMessage: String {
         let count = watchlist.remoteEntryCount
         let entries = count == 1 ? "1 feed entry" : "\(count) feed entries"
-        return "Clears the feed URL and removes \(entries) with their baselines and alerts. Your local entries stay."
+        return "Clears the feed URL and license key, and removes \(entries) with their baselines and alerts. Your local entries stay."
     }
 
     // MARK: Check

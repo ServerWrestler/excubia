@@ -3,6 +3,9 @@ import Foundation
 public enum WatchlistFetchError: Error, LocalizedError, Equatable {
     case insecureURL(String)
     case badResponse(Int)
+    case licenseMalformed
+    case licenseRequired
+    case licenseRejected
     case webPage
     case notAFeed(missingKey: String)
     case malformed(String)
@@ -17,6 +20,12 @@ public enum WatchlistFetchError: Error, LocalizedError, Equatable {
             "Refusing non-HTTPS watchlist URL: \(url)"
         case .badResponse(let code):
             "Watchlist fetch failed (HTTP \(code))"
+        case .licenseMalformed:
+            "That license key isn't complete. It should look like name:secret."
+        case .licenseRequired:
+            "This feed needs a license key."
+        case .licenseRejected:
+            "The feed didn't accept your license key. It may have expired or been mistyped."
         case .webPage:
             "That address is a web page, not a feed. Use the link to the raw JSON file."
         case .notAFeed(let key):
@@ -44,7 +53,7 @@ public struct WatchlistFetcher: Sendable {
     public static let maxEntries = 200
     public static let maxPatternsPerEntry = 32
     public static let maxPatternLength = 512
-    /// Same cap as Excubia Agent's job feeds. The example feed is ~25 KB.
+    /// Same cap as Excubia Agent's job feeds.
     public static let maxBytes = 1_048_576
     public static let timeout: TimeInterval = 30
 
@@ -57,7 +66,9 @@ public struct WatchlistFetcher: Sendable {
     /// Fetches and validates a feed. Entries come back tagged
     /// `.remote(url:)` regardless of what the feed claims — the feed does
     /// not get to smuggle entries in as "local".
-    public func fetch(from url: URL) async throws -> [WatchlistEntry] {
+    public func fetch(
+        from url: URL, license: FeedLicense? = nil
+    ) async throws -> [WatchlistEntry] {
         guard url.scheme?.lowercased() == "https" else {
             throw WatchlistFetchError.insecureURL(url.absoluteString)
         }
@@ -65,8 +76,16 @@ public struct WatchlistFetcher: Sendable {
         let url = Self.rawURL(for: url)
         var request = URLRequest(url: url)
         request.timeoutInterval = Self.timeout
-        let (data, response) = try await session.data(for: request)
+        // A cached copy would hide an expired license.
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue(license?.authorization, forHTTPHeaderField: "Authorization")
+        let (data, response) = try await session.data(
+            for: request, delegate: license.map { LicenseRedirectGuard(license: $0, url: url) })
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            if http.statusCode == 401 {
+                throw license == nil
+                    ? WatchlistFetchError.licenseRequired : WatchlistFetchError.licenseRejected
+            }
             throw WatchlistFetchError.badResponse(http.statusCode)
         }
         try Self.checkSize(data.count)

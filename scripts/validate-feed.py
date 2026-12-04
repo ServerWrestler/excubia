@@ -5,7 +5,7 @@ Mirrors WatchlistFetcher.validate (entry/pattern caps) and the WatchlistEntry
 schema. Regexes are compiled with Python's `re` as an approximation of
 NSRegularExpression (ICU): fine for the syntax feeds use, but not a guarantee.
 
-Usage: scripts/validate-feed.py feeds/*.json
+Usage: scripts/validate-feed.py watchlist.json
 """
 import json, re, sys, uuid
 

@@ -3,8 +3,7 @@ import Testing
 
 @testable import ExcubiaCore
 
-/// The File Monitor gaps listed in feeds/README.md: new files, unreadable
-/// folders, and binary plists.
+/// New files, unreadable folders, and binary plists.
 @Suite(.serialized) struct WatchlistGapTests {
     private func run(
         _ entry: WatchlistEntry, prior: WatchlistCheckState = WatchlistCheckState()

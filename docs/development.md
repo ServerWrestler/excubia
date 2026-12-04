@@ -20,14 +20,9 @@
 - `scripts/make-app.sh <version>`: builds, signs, and zips
   `dist/Excubia Malware Monitor.app`. Add `--notarize` for releases
   ([details](#signing-and-notarization))
-- `feeds/`: example remote watchlist feed, its test samples, and schema
-  notes (see [feeds/README.md](../feeds/README.md))
-- `scripts/gen-example-feed.py`: source of truth for the example feed;
-  edit entries there and regenerate, never edit the JSON by hand
+- `feeds/README.md`: [how to publish a feed](../feeds/README.md)
 - `scripts/validate-feed.py <feed.json>`: checks any feed against the
   fetcher's schema and limits before publishing
-- `scripts/test-feed-patterns.py`: checks the example feed against its
-  samples with Python; `ExampleFeedTests` does the same with ICU
 
 ## CLI harness
 
@@ -43,7 +38,7 @@ swift run excubia-cli activities 12h # log entries grouped into activities
 swift run excubia-cli enrich         # locate file + verdicts for newest event
 swift run excubia-cli engine         # ClamAV availability + signature age
 swift run excubia-cli scan ~/Downloads   # on-demand scan (report-only)
-swift run excubia-cli watchlist feeds/macos-persistence-example.json  # one check pass
+swift run excubia-cli watchlist watchlist.json  # one check pass
 ```
 
 Debug-only harnesses run inside the real GUI process:
