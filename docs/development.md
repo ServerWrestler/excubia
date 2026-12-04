@@ -17,8 +17,9 @@
   ([design](agent-design.md), [guide](agent.md)). Not linked into the
   menu bar app.
 - `Tests/`: unit tests against fixture data
-- `scripts/make-app.sh <version>`: builds, signs (ad-hoc), and zips
-  `dist/Excubia Malware Monitor.app`
+- `scripts/make-app.sh <version>`: builds, signs, and zips
+  `dist/Excubia Malware Monitor.app`. Add `--notarize` for releases
+  ([details](#signing-and-notarization))
 - `feeds/`: example remote watchlist feed, its test samples, and schema
   notes (see [feeds/README.md](../feeds/README.md))
 - `scripts/gen-example-feed.py`: source of truth for the example feed;
@@ -63,6 +64,30 @@ Debug-only harnesses run inside the real GUI process:
   against a scripted fake Homebrew prefix (`<dir>/bin/brew`,
   `<dir>/bin/freshclam`, `<dir>/etc/clamav/freshclam.conf`), so the flow can
   be exercised and screenshotted without touching the real install.
+
+## Signing and notarization
+
+`make-app.sh` signs with the Developer ID Application certificate in your
+keychain. Without one it signs ad-hoc, which is fine for running your own
+build. `SIGN_IDENTITY=-` forces ad-hoc.
+
+Releases are also notarized, so other Macs open them without the "Open
+Anyway" steps. Save your Apple credentials once. Press Return to skip the
+API key question, then enter your Apple Account, an app-specific password
+(from account.apple.com), and your Team ID:
+
+```sh
+xcrun notarytool store-credentials excubia-notary
+```
+
+Then build the release:
+
+```sh
+scripts/make-app.sh <version> --notarize
+```
+
+The script checks the credentials before building, and stops with Apple's
+log if the app is rejected.
 
 ## Implementation notes
 
