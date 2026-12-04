@@ -16,7 +16,7 @@ Use that raw address. Excubia 1.5.0 and earlier can't read the link to the
 file's GitHub page (`github.com/.../blob/...`) and report malformed JSON;
 1.6.0 and later accept either.
 
-Report-only, like everything in Excubia: nothing is quarantined or deleted.
+File Monitor only reports: it never changes or removes the files it checks.
 Fetched entries sit alongside your own and never replace them.
 
 ## Schema

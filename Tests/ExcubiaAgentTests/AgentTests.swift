@@ -91,6 +91,23 @@ struct FakeApps {
         #expect(throws: AgentError.self) { try remover.restore(jobID: jobID) }
     }
 
+    /// The agent stopped after writing the manifest but before moving.
+    @Test func restoreIgnoresAppsThatWereNeverMoved() throws {
+        let apps = try FakeApps()
+        defer { apps.cleanup() }
+        let bundle = try apps.make("BadTool", bundleID: "com.example.bad")
+        let remover = apps.remover()
+        let jobID = UUID()
+        let folder = remover.holdingDirectory.appendingPathComponent(jobID.uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try JSONEncoder().encode([AppRemover.HeldItem(
+            original: bundle.path, held: folder.appendingPathComponent("1/BadTool.app").path)])
+            .write(to: folder.appendingPathComponent("manifest.json"))
+        let result = try remover.restore(jobID: jobID)
+        #expect(result.restored.isEmpty && result.failed.isEmpty)
+        #expect(FileManager.default.fileExists(atPath: bundle.path))
+    }
+
     @Test func skipsAppsSignedByAnotherTeam() throws {
         let apps = try FakeApps()
         defer { apps.cleanup() }

@@ -5,8 +5,8 @@ supports one action, `removeApp`, runs as the logged-in user, and reads
 jobs from a static feed. The design, threat model, and roadmap are in
 [agent-design.md](agent-design.md).
 
-The agent is separate from the Excubia menu bar app, which stays
-report-only. Two command-line tools make up Phase 1:
+The agent is separate from the Excubia menu bar app, which only removes
+files its user picks. Two command-line tools make up Phase 1:
 
 - `excubia-jobs` runs on the operator's Mac: keys, job payloads, signing,
   feeds.

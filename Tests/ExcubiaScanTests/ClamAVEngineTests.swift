@@ -69,6 +69,13 @@ import Testing
 
         #expect(threats.count == 2)
         #expect(threats.first?.1 == "Osx.Trojan.Fake")
+        // Hits in an ignored folder are neither reported nor counted.
+        let ignoring = ClamAVEngine(clamscan: script, ignoring: ["/tmp/target"])
+        for await event in ignoring.scan(paths: [URL(fileURLWithPath: "/tmp/target")]) {
+            if case .threatFound = event { Issue.record("reported an ignored file") }
+            if case .finished(let s) = event { #expect(s.infectedCount == 0) }
+        }
+
         let finalSummary = try #require(summary)
         #expect(finalSummary.infectedCount == 2)
         #expect(finalSummary.scannedCount == 3)

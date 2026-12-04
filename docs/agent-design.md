@@ -5,8 +5,8 @@ Nothing here ships in the Excubia menu bar app.
 
 Excubia Agent lets a managed service provider (MSP) act on the Macs it looks
 after. A typical example is removing an app that breaks a customer's policy.
-It is a separate, opt-in component. The Excubia menu bar app stays
-report-only and never runs anything it is told to.
+It is a separate, opt-in component. The Excubia menu bar app only
+removes files its user picks, and never runs anything it is told to.
 
 ## Threat model
 

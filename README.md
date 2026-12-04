@@ -25,8 +25,8 @@ machinery on screen, loudly, when something is found.
   it arrived.
 - **Scans.** On-demand and scheduled ClamAV scans of the places Apple's
   tools never proactively check, with one-click ClamAV and signature updates
-  through Homebrew. Report-only: Excubia never quarantines or deletes
-  anything.
+  through Homebrew. Remove what they find, and restore it if the scanner was
+  wrong. Excubia never removes anything on its own.
 - **Monitors.** A file watchlist for IOC hunting, integrity tracking, and
   content inspection, fed locally or from a remote HTTPS feed.
 

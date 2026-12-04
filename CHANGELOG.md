@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Removing files
+
+- **Remove flagged files.** Virus scan findings have a **Remove…** button.
+  After you confirm, the file moves to a holding folder. If it's inside an
+  app, the whole app goes, and Excubia quits it first.
+- **Removed Items** lists everything you've removed. Restore an item, or
+  delete it permanently. Excubia never removes anything on its own.
+- Excubia refuses when the file has changed since the scan, or when it's
+  part of macOS, a mailbox, or a photo library.
+
+### Excubia Agent
+
+- Fixed: if the agent stopped while removing an app, `restore` couldn't put
+  the app back.
+
+## 1.6.0 (2026-12-03)
+
 ### File Monitor
 
 - **New file appears** (`onNewFile`): alert when a file shows up that

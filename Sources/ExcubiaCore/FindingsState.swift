@@ -95,6 +95,17 @@ public struct FindingsState: Codable, Sendable, Equatable {
         notified = notified.filter { !goneKeys.contains($0.key) }
     }
 
+    /// Forgets scan and File Monitor findings about a file that was removed,
+    /// or about anything inside it if it was an app.
+    public mutating func forgetFindings(at path: String) {
+        let matches: (Finding) -> Bool = { $0.isAbout(path) }
+        let keys = Set((scan + fileMonitor).filter(matches).map(\.key))
+        scan.removeAll(where: matches)
+        fileMonitor.removeAll(where: matches)
+        dismissed = dismissed.filter { !keys.contains($0.key) }
+        notified = notified.filter { !keys.contains($0.key) }
+    }
+
     public mutating func dismiss(_ finding: Finding, now: Date = Date()) {
         dismissed[finding.key] = now
     }

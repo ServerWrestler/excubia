@@ -36,6 +36,8 @@ public struct Finding: Identifiable, Hashable, Sendable, Codable {
     /// The File Monitor entry that raised it, so the alert can be withdrawn
     /// when that entry is removed.
     public let watchlistEntryID: UUID?
+    /// `FileStamp` of the flagged file, so removal can tell if it changed.
+    public let fileStamp: String?
 
     public init(
         source: Source,
@@ -44,7 +46,8 @@ public struct Finding: Identifiable, Hashable, Sendable, Codable {
         detail: String,
         path: String? = nil,
         watchlistEntryID: UUID? = nil,
-        key: String? = nil
+        key: String? = nil,
+        fileStamp: String? = nil
     ) {
         let key = key ?? [
             source.rawValue, watchlistEntryID?.uuidString ?? "", path ?? "", title, detail,
@@ -57,6 +60,7 @@ public struct Finding: Identifiable, Hashable, Sendable, Codable {
         self.detail = detail
         self.path = path
         self.watchlistEntryID = watchlistEntryID
+        self.fileStamp = fileStamp
     }
 
     /// Builds a finding from a log entry classified as a detection. The key
@@ -85,6 +89,12 @@ public struct Finding: Identifiable, Hashable, Sendable, Codable {
             return "XProtect Remediator (\(module)): \(status)"
         }
         return String(entry.message.prefix(120))
+    }
+
+    /// Whether this finding's file is at `path` or inside it.
+    public func isAbout(_ path: String) -> Bool {
+        guard let own = self.path else { return false }
+        return own == path || own.hasPrefix(path + "/")
     }
 
     /// A UUID from the first 16 bytes of SHA-256 over the key.

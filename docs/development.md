@@ -7,6 +7,9 @@
   models/store/checker/fetcher; the store writes only Excubia's own config)
 - `Sources/ExcubiaScan/`: on-demand scanning (`ScanEngine` protocol, ClamAV
   backend) and the ClamAV update flow (`ClamAVMaintenance`)
+- `Sources/ExcubiaRemoval/`: moves files the user chose to remove to a
+  holding folder and back (`ItemRemover`); shares its process handling with
+  Excubia Agent
 - `Sources/Excubia/`: menu bar app + dashboard (SwiftUI)
 - `Sources/excubia-cli/`: CLI harness for the data layer
 - `Sources/ExcubiaAgent/`, `Sources/excubia-agent/`, `Sources/excubia-jobs/`:
@@ -53,6 +56,8 @@ Debug-only harnesses run inside the real GUI process:
 - `EXCUBIA_UITEST=1 EXCUBIA_UITEST_DETECTIONS=1 .build/debug/Excubia`:
   opens the Detections pane. Add `EXCUBIA_FAKE_SWEEP_FAILURE=1` to make
   every XProtect sweep fail, which shows the "status unknown" state.
+- `EXCUBIA_UITEST=1 EXCUBIA_UITEST_REMOVED=1 .build/debug/Excubia`: opens
+  the Removed Items pane.
 - `EXCUBIA_UITEST=1 EXCUBIA_UITEST_UPDATE=1 EXCUBIA_FAKE_PREFIX=<dir>
   .build/debug/Excubia`: opens the Scan pane and runs the ClamAV update
   against a scripted fake Homebrew prefix (`<dir>/bin/brew`,

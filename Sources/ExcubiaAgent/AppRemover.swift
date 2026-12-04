@@ -1,4 +1,5 @@
 import Darwin
+import ExcubiaRemoval
 import Foundation
 import Security
 
@@ -104,22 +105,32 @@ public struct AppRemover: Sendable {
             let destination = jobFolder
                 .appendingPathComponent(String(held.count + 1))
                 .appendingPathComponent(bundle.lastPathComponent)
+            // The manifest goes first: if the agent stops halfway, restore
+            // still knows where the app belongs.
+            held.append(HeldItem(original: path, held: destination.path))
             do {
                 try FileManager.default.createDirectory(
                     at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try writeManifest(held, in: jobFolder)
                 try FileManager.default.moveItem(at: bundle, to: destination)
-                held.append(HeldItem(original: path, held: destination.path))
                 report.removed.append(path)
             } catch {
+                // Forget it only if it's still in place.
+                if FileManager.default.fileExists(atPath: path) { held.removeLast() }
+                if held.isEmpty {
+                    try? FileManager.default.removeItem(at: jobFolder)
+                } else {
+                    try? writeManifest(held, in: jobFolder)
+                }
                 report.failed.append("\(path) (\(Self.explain(error)))")
             }
         }
-
-        if !held.isEmpty {
-            let manifest = jobFolder.appendingPathComponent("manifest.json")
-            if let data = try? JSONEncoder().encode(held) { try? data.write(to: manifest) }
-        }
         return report
+    }
+
+    private func writeManifest(_ held: [HeldItem], in jobFolder: URL) throws {
+        try JSONEncoder().encode(held).write(
+            to: jobFolder.appendingPathComponent("manifest.json"), options: .atomic)
     }
 
     // MARK: - Restore
@@ -138,6 +149,8 @@ public struct AppRemover: Sendable {
         var remaining: [HeldItem] = []
         let fm = FileManager.default
         for item in items {
+            // Listed but never moved (the agent stopped first): still in place.
+            if !fm.fileExists(atPath: item.held), fm.fileExists(atPath: item.original) { continue }
             if fm.fileExists(atPath: item.original) {
                 failed.append("\(item.original) (something already exists there)")
                 remaining.append(item)
@@ -207,51 +220,12 @@ public struct AppRemover: Sendable {
 
     /// PIDs whose executable lives inside the bundle.
     func processes(inBundle bundle: URL) -> [pid_t] {
-        // realpath(3), not URL.resolvingSymlinksInPath: Foundation strips
-        // "/private" (giving /var/...), while the kernel reports the real
-        // /private/var/... path, so the prefix would never match.
-        guard let resolved = realpath(bundle.path, nil) else { return [] }
-        let prefix = String(cString: resolved) + "/"
-        free(resolved)
-        let count = proc_listallpids(nil, 0)
-        guard count > 0 else { return [] }
-        var pids = [pid_t](repeating: 0, count: Int(count) * 2)
-        let filled = pids.withUnsafeMutableBytes {
-            proc_listallpids($0.baseAddress, Int32($0.count))
-        }
-        guard filled > 0 else { return [] }
-        var matches: [pid_t] = []
-        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-        for pid in pids.prefix(Int(filled)) where pid > 0 {
-            let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
-            guard length > 0 else { continue }
-            let path = String(decoding: buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) },
-                as: UTF8.self)
-            if path.hasPrefix(prefix) { matches.append(pid) }
-        }
-        return matches
+        RunningProcesses.pids(at: bundle)
     }
 
     /// SIGTERM, wait, then SIGKILL. Returns a problem description or nil.
     func quitProcesses(inBundle bundle: URL) -> String? {
-        var running = processes(inBundle: bundle)
-        guard !running.isEmpty else { return nil }
-        for pid in running where kill(pid, SIGTERM) != 0 && errno == EPERM {
-            return "can't quit process \(pid): permission denied"
-        }
-        let deadline = Date().addingTimeInterval(quitTimeout)
-        while Date() < deadline {
-            running = processes(inBundle: bundle)
-            if running.isEmpty { return nil }
-            usleep(250_000)
-        }
-        for pid in running { kill(pid, SIGKILL) }
-        let killDeadline = Date().addingTimeInterval(3)
-        while Date() < killDeadline {
-            if processes(inBundle: bundle).isEmpty { return nil }
-            usleep(100_000)
-        }
-        return "app is still running after SIGKILL"
+        RunningProcesses.quit(at: bundle, timeout: quitTimeout)
     }
 
     static func explain(_ error: Error) -> String {
