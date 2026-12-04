@@ -16,12 +16,16 @@ public struct ClamAVEngine: ScanEngine {
     private let clamdscanOverride: URL?
     private let clamscanOverride: URL?
     private let databaseDirectoryOverride: URL?
+    /// Hits inside these folders aren't reported (Excubia's holding folder).
+    private let ignoredPaths: [String]
 
     public init(
         clamdscan: URL? = nil,
         clamscan: URL? = nil,
-        databaseDirectory: URL? = nil
+        databaseDirectory: URL? = nil,
+        ignoring ignoredPaths: [String] = []
     ) {
+        self.ignoredPaths = ignoredPaths
         self.clamdscanOverride = clamdscan
         self.clamscanOverride = clamscan
         self.databaseDirectoryOverride = databaseDirectory
@@ -159,6 +163,7 @@ public struct ClamAVEngine: ScanEngine {
                 case .line(let line):
                     switch Self.parseLine(line) {
                     case .threat(let path, let signature):
+                        if ignoredPaths.contains(where: { path.hasPrefix($0 + "/") }) { break }
                         infected += 1
                         continuation.yield(.threatFound(path: path, signature: signature))
                     case .scannedCount(let count):

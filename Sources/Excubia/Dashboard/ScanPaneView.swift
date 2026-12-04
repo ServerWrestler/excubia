@@ -297,6 +297,8 @@ struct ScanPaneView: View {
                                 [URL(fileURLWithPath: path)])
                         }
                         .font(.caption)
+                        RemoveFindingButton(finding: threat, removal: model.removal)
+                            .font(.caption)
                     }
                 }
             }
@@ -325,8 +327,7 @@ struct ScanPaneView: View {
         } else {
             Label {
                 Text("\(summary.infectedCount) threat\(summary.infectedCount == 1 ? "" : "s") found"
-                    + String(format: " (%.0fs)", summary.duration) + origin
-                    + " — report only, nothing was removed")
+                    + String(format: " (%.0fs)", summary.duration) + origin)
             } icon: {
                 Image(systemName: "exclamationmark.shield.fill").foregroundStyle(.red)
             }

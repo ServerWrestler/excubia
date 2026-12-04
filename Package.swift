@@ -10,10 +10,13 @@ let package = Package(
         .target(name: "ExcubiaCore"),
         // On-demand scanning: ScanEngine protocol + detected engine backends.
         .target(name: "ExcubiaScan", dependencies: ["ExcubiaCore"]),
+        // Moves files the user chose to remove to a holding folder and back.
+        // The only module that changes files it was told about.
+        .target(name: "ExcubiaRemoval", dependencies: ["ExcubiaCore"]),
         // Menu bar app.
         .executableTarget(
             name: "Excubia",
-            dependencies: ["ExcubiaCore", "ExcubiaScan"]
+            dependencies: ["ExcubiaCore", "ExcubiaScan", "ExcubiaRemoval"]
         ),
         // CLI harness for prototyping the data layer without the UI.
         .executableTarget(
@@ -22,8 +25,8 @@ let package = Package(
         ),
         // Excubia Agent (MSP product, see docs/agent-design.md): verifies
         // and runs signed jobs. Deliberately NOT a dependency of the menu
-        // bar app, which stays report-only.
-        .target(name: "ExcubiaAgent"),
+        // bar app, which only removes what its user picks.
+        .target(name: "ExcubiaAgent", dependencies: ["ExcubiaRemoval"]),
         // Mac-side agent CLI: enroll, poll, log, restore.
         .executableTarget(
             name: "excubia-agent",
@@ -41,6 +44,10 @@ let package = Package(
         .testTarget(
             name: "ExcubiaCoreTests",
             dependencies: ["ExcubiaCore"]
+        ),
+        .testTarget(
+            name: "ExcubiaRemovalTests",
+            dependencies: ["ExcubiaRemoval", "ExcubiaCore"]
         ),
         .testTarget(
             name: "ExcubiaScanTests",

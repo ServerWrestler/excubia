@@ -4,7 +4,7 @@ import ExcubiaCore
 
 /// Periodically asks GitHub whether a newer release exists, at a
 /// user-chosen cadence. Notify-and-link only: Excubia never downloads or
-/// installs updates itself — consistent with the report-only ethos.
+/// installs updates itself.
 @MainActor
 @Observable
 final class UpdateChecker {

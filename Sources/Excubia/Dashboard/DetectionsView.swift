@@ -146,6 +146,7 @@ struct DetectionsListView: View {
 struct FindingDetailView: View {
     let finding: Finding
     let monitor: DetectionMonitor
+    let removal: RemovalController
 
     var body: some View {
         Form {
@@ -172,7 +173,12 @@ struct FindingDetailView: View {
                         NSWorkspace.shared.activateFileViewerSelecting(
                             [URL(fileURLWithPath: path)])
                     }
-                    Text("Excubia reports only — it never quarantines or deletes. Review the file yourself before acting.")
+                    if finding.source == .scan {
+                        RemoveFindingButton(finding: finding, removal: removal)
+                    }
+                    Text(finding.source == .scan
+                        ? "Scanners can be wrong. If you recognize this file, check it before removing it."
+                        : "Excubia can't remove files found by File Monitor. Check the file before you change it.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

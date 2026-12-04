@@ -3,7 +3,7 @@
 Open it from the menu bar shield → **Dashboard…**, or by clicking the red
 detections banner.
 While the dashboard is open, Excubia shows a Dock icon; close it and the app
-returns to the menu bar. Six sections in the sidebar:
+returns to the menu bar. Seven sections in the sidebar:
 
 ## Detections
 
@@ -92,9 +92,18 @@ whether the clamd daemon is running (fast scans) or scans fall back to
 signatures get a warning, because they give false confidence.
 
 Pick folders, scan on demand, or enable the daily/weekly schedule. Findings
-stream in live, feed the Detections pane and red shield, and are
-**report-only**: Excubia tells you what it found and where; it never
-quarantines or deletes anything.
+stream in live and feed the Detections pane and red shield. Scanning never
+changes your files.
+
+**Removing a file.** Click **Remove…** next to a scan finding, here or in
+Detections. Excubia shows what will be removed and asks you to confirm, then
+moves it to [Removed Items](#removed-items). If the file is inside an app, the
+whole app is removed, and Excubia quits it first. Excubia refuses if:
+
+- the file may have changed since it was flagged (scan again first)
+- it's part of macOS, or belongs to Excubia
+- it's in a mail app's storage, or inside a photo library or similar package
+- macOS doesn't allow it, for example because it needs an administrator
 
 **Keeping ClamAV current.** When Homebrew and ClamAV are both installed, an
 **Update ClamAV & signatures** button appears next to Re-check. It runs
@@ -146,8 +155,20 @@ feed for another. Entries that stay in the feed keep their integrity
 baselines; entries that leave it lose them, along with any alert they
 raised. **Stop following** clears the feed URL and removes all feed
 entries. Your local entries are never touched. Checks run on demand or
-hourly/daily; alerts land in Detections like everything else. Report-only,
-like the scanner.
+hourly/daily; alerts land in Detections like everything else. Excubia can't
+remove files found by File Monitor.
+
+## Removed Items
+
+Everything you've removed, with what it was flagged as and where it came from.
+
+- **Restore** puts an item back where it was. It never replaces a file that's
+  there now. The next scan will flag the item again.
+- **Delete** removes it permanently.
+
+Items stay until you choose. They're kept in
+`~/Library/Application Support/Excubia/Removed`, stored so they can't be
+opened by accident, and scans ignore that folder.
 
 ## Protection Status
 

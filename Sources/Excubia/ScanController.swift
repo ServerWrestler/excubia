@@ -52,7 +52,7 @@ final class ScanController {
     /// The one-click `brew update` / `brew upgrade clamav` / `freshclam` flow.
     let updater = ClamAVUpdateController()
 
-    private let engine = ClamAVEngine()
+    private let engine = ClamAVEngine(ignoring: [RemovalController.holdingDirectory.path])
     private let monitor: DetectionMonitor
     private let defaults = UserDefaults.standard
     private var scanTask: Task<Void, Never>?
@@ -130,6 +130,11 @@ final class ScanController {
         scanTask?.cancel()
     }
 
+    /// Drops threats about a file the user removed.
+    func forgetThreats(at path: String) {
+        threats.removeAll { $0.isAbout(path) }
+    }
+
     func addPath(_ url: URL) {
         if !paths.contains(url.path) { paths.append(url.path) }
     }
@@ -154,7 +159,8 @@ final class ScanController {
             case .threatFound(let path, let signature):
                 let finding = Finding(
                     source: .scan, date: Date(),
-                    title: signature, detail: path, path: path)
+                    title: signature, detail: path, path: path,
+                    fileStamp: FileStamp.read(path))
                 threats.append(finding)
                 monitor.setScanFindings(threats)
             case .progress(let message):

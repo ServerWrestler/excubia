@@ -95,6 +95,17 @@ import Testing
         #expect(state.notified.isEmpty)
     }
 
+    @Test func removingAFileForgetsItsFindings() {
+        var state = FindingsState()
+        let inside = threat("/Apps/Bad.app/Contents/MacOS/Bad")
+        let similar = threat("/Apps/Bad.app.zip")
+        state.replace(.scan, with: [inside, similar], passComplete: true, now: now)
+        state.forgetFindings(at: "/Apps/Bad.app")
+        #expect(state.visible == [similar])
+        // Restored and found again: news, so it notifies.
+        #expect(state.replace(.scan, with: [inside, similar], passComplete: true, now: now) == [inside])
+    }
+
     @Test func xprotectFindingsAreCapped() {
         var state = FindingsState()
         let many = (0..<(FindingsState.maxXProtectFindings + 10)).map {

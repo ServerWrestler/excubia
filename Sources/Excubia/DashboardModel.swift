@@ -15,6 +15,7 @@ final class DashboardModel {
         case activity = "XProtect Activity"
         case scan = "On-Demand Scan"
         case fileMonitor = "File Monitor"
+        case removed = "Removed Items"
         case status = "Protection Status"
     }
 
@@ -75,6 +76,7 @@ final class DashboardModel {
     let monitor: DetectionMonitor
     let scanner: ScanController
     let watchlist: WatchlistController
+    let removal: RemovalController
     private let store = QuarantineStore()
     private var searchDebounce: Task<Void, Never>?
 
@@ -82,6 +84,7 @@ final class DashboardModel {
         self.monitor = monitor
         self.scanner = scanner
         self.watchlist = watchlist
+        self.removal = RemovalController(monitor: monitor, scanner: scanner)
         // Headless self-checks inside the real GUI process (debug builds only):
         //   EXCUBIA_SMOKE=1 .build/debug/Excubia   — one event, all panes
         #if DEBUG
@@ -314,6 +317,11 @@ final class DashboardModel {
             section = .fileMonitor
             stamp("File Monitor: \(watchlist.entries.count) entries, "
                 + "\(watchlist.remoteEntryCount) from the feed")
+            return
+        }
+        // EXCUBIA_UITEST_REMOVED: open the Removed Items pane.
+        if ProcessInfo.processInfo.environment["EXCUBIA_UITEST_REMOVED"] != nil {
+            section = .removed
             return
         }
         // EXCUBIA_UITEST_DETECTIONS: open the Detections pane (pair with

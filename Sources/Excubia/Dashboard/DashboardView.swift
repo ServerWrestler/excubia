@@ -29,6 +29,8 @@ struct DashboardView: View {
                     ScanPaneView(model: model)
                 case .fileMonitor:
                     FileMonitorPaneView(model: model)
+                case .removed:
+                    RemovedItemsView(removal: model.removal)
                 case .status:
                     StatusPaneView(model: model, updates: updates)
                 }
@@ -38,7 +40,8 @@ struct DashboardView: View {
             switch model.section {
             case .detections:
                 if let finding = monitor.findings.first(where: { $0.id == model.selectedFindingID }) {
-                    FindingDetailView(finding: finding, monitor: monitor)
+                    FindingDetailView(
+                        finding: finding, monitor: monitor, removal: model.removal)
                 } else {
                     placeholder(monitor.count == 0
                         ? "No active findings"
@@ -60,6 +63,8 @@ struct DashboardView: View {
                 placeholder("On-demand scanning")
             case .fileMonitor:
                 placeholder("File monitor")
+            case .removed:
+                placeholder("Removed items")
             case .status:
                 placeholder("Protection status")
             }
@@ -95,6 +100,7 @@ struct DashboardView: View {
         case .activity: "waveform.path.ecg"
         case .scan: "magnifyingglass.circle"
         case .fileMonitor: "eye.circle"
+        case .removed: "archivebox"
         case .status: "shield.lefthalf.filled"
         }
     }

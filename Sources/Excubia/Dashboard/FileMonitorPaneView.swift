@@ -259,7 +259,7 @@ struct FileMonitorPaneView: View {
             if let checkError = watchlist.checkError {
                 Text(checkError).font(.caption).foregroundStyle(.red)
             }
-            Text("Checks are report-only: nothing is modified, quarantined, or deleted. Alerting findings light up the menu bar shield.")
+            Text("Checks never change your files. Alerting findings light up the menu bar shield.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

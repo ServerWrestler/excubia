@@ -104,6 +104,12 @@ final class DetectionMonitor {
         save()
     }
 
+    /// Drops findings about a file the user removed.
+    func forgetFindings(at path: String) {
+        state.forgetFindings(at: path)
+        save()
+    }
+
     func dismiss(_ finding: Finding) {
         state.dismiss(finding)
         save()
