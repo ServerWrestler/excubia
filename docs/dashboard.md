@@ -144,17 +144,20 @@ one.
 Entries are yours (created in the pane, stored in
 `~/Library/Application Support/Excubia/watchlist.json`, hand-editable) or
 fetched from a remote HTTPS feed, an IOC list you or your team publish.
-[`feeds/`](../feeds/README.md) has an example feed covering macOS
-persistence locations, with the schema and a validator.
+See [how to publish a feed](../feeds/README.md).
 Click an entry to see its notes, target, source, checks, content patterns,
 and latest results. Feed entries can't be edited, so this is where their
 notes (severity, MITRE IDs, known false positives) show up.
 
+Some feeds need a **license key** from their publisher. Excubia saves it in
+your Keychain and sends it only to the site you used it with. If the key
+expires, you keep the entries you have but get no updates.
+
 Each fetch replaces every feed entry, so fetching a different URL swaps one
 feed for another. Entries that stay in the feed keep their integrity
 baselines; entries that leave it lose them, along with any alert they
-raised. **Stop following** clears the feed URL and removes all feed
-entries. Your local entries are never touched. Checks run on demand or
+raised. **Stop following** clears the feed URL and license key, and removes
+all feed entries. Your local entries are never touched. Checks run on demand or
 hourly/daily; alerts land in Detections like everything else. Excubia can't
 remove files found by File Monitor.
 

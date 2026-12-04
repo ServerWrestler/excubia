@@ -43,6 +43,14 @@ final class WatchlistController {
     var remoteURL: String {
         didSet { defaults.set(remoteURL, forKey: Keys.remoteURL) }
     }
+    /// What's in the license key field. Saved once a feed accepts it.
+    var licenseKey = "" {
+        didSet { if licenseKey != oldValue { licenseOrigin = nil } }
+    }
+    /// The site the key belongs to; nil for a key typed since the last fetch.
+    private var licenseOrigin: String?
+    private var savedLicense: LicenseKeychain.Entry?
+    private var licenseLoad: Task<Void, Never>?
     var autoRefresh: Bool {
         didSet { defaults.set(autoRefresh, forKey: Keys.autoRefresh) }
     }
@@ -88,6 +96,7 @@ final class WatchlistController {
     func start() {
         guard !started else { return }
         started = true
+        Task { await loadLicense() }
         Task {
             while !Task.isCancelled {
                 await tick()
@@ -175,18 +184,53 @@ final class WatchlistController {
             return
         }
         isFetching = true
+        defer { isFetching = false }
         fetchError = nil
+        await loadLicense()
+        // A key used with one site is never sent to another.
+        let origin = FeedLicense.origin(of: url)
+        if let licenseOrigin, licenseOrigin != origin { licenseKey = "" }
+        licenseOrigin = origin
+        let key = licenseKey
         do {
-            let fetched = try await fetcher.fetch(from: url)
+            let license = FeedLicense(key)
+            if license == nil, !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                throw WatchlistFetchError.licenseMalformed
+            }
+            let fetched = try await fetcher.fetch(from: url, license: license)
             // Baselines for feed entries that persist across fetches survive
             // (state is keyed by ID); entries the feed dropped, or every
             // entry of a previous feed, are forgotten.
             replaceEntries(WatchlistStore.merge(remote: fetched, into: entries))
             lastFetch = Date()
+            await saveLicense(license, origin: origin, typed: key)
         } catch {
             fetchError = error.localizedDescription
         }
-        isFetching = false
+    }
+
+    /// Reads the saved key once, without overwriting one being typed.
+    private func loadLicense() async {
+        if licenseLoad == nil {
+            licenseLoad = Task {
+                guard let saved = await LicenseKeychain.load(), licenseKey.isEmpty else { return }
+                savedLicense = saved
+                licenseKey = saved.key
+                licenseOrigin = saved.origin
+            }
+        }
+        await licenseLoad?.value
+    }
+
+    private func saveLicense(_ license: FeedLicense?, origin: String?, typed: String) async {
+        // Skip a key edited while the fetch was running.
+        guard licenseKey == typed, let origin else { return }
+        let entry = license.map { LicenseKeychain.Entry(key: $0.key, origin: origin) }
+        guard entry != savedLicense else { return }
+        savedLicense = entry
+        if let problem = await LicenseKeychain.save(entry) {
+            fetchError = "The feed was fetched, but the license key couldn't be saved: \(problem)"
+        }
     }
 
     var remoteEntryCount: Int {
@@ -198,6 +242,9 @@ final class WatchlistController {
     func stopFollowingFeed() {
         guard !isChecking, !isFetching else { return }
         remoteURL = ""
+        licenseKey = ""
+        savedLicense = nil
+        Task { _ = await LicenseKeychain.save(nil) }
         lastFetch = nil
         fetchError = nil
         replaceEntries(WatchlistStore.removingRemote(from: entries))

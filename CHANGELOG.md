@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (2026-12-04)
+
+### File Monitor
+
+- **License keys for private feeds.** Enter the key a feed's publisher gave
+  you under the feed URL. It's saved in your Keychain and sent only to the
+  site you used it with.
+
 ## 1.7.0 (2026-12-03)
 
 ### Removing files

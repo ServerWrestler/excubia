@@ -46,8 +46,7 @@ for scanning. Grant Excubia Full Disk Access for complete file search.
 - [The dashboard, section by section](docs/dashboard.md): what Detections,
   Quarantine Events, XProtect Activity, On-Demand Scan, File Monitor, and
   Protection Status each do
-- [Example remote feed](feeds/README.md): macOS persistence watchlist,
-  feed schema, and validator
+- [Publish a File Monitor feed](feeds/README.md): feed format and Apache setup
 - [Development notes](docs/development.md): layout, CLI harness, macOS
   gotchas, repo hygiene
 
@@ -60,7 +59,6 @@ independent and not endorsed by either.
 
 ## Next ideas
 
-- `log stream` for live tailing instead of polled `log show`
 - Notifications on new quarantine events (new findings already notify)
 - Drop-a-file-to-verify: `spctl`/`codesign` verdict for any file
 - More scan engines behind `ScanEngine` (YARA, rkhunter). File-on-write
