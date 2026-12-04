@@ -12,6 +12,12 @@
 - Excubia refuses when the file has changed since the scan, or when it's
   part of macOS, a mailbox, or a photo library.
 
+### Installing
+
+- Releases are now signed with an Apple Developer ID and notarized, so macOS
+  no longer blocks the first launch. If you gave Excubia Full Disk Access,
+  you may need to grant it again after this update.
+
 ### Excubia Agent
 
 - Fixed: if the agent stopped while removing an app, `restore` couldn't put

@@ -33,20 +33,10 @@ machinery on screen, loudly, when something is found.
 ## Install
 
 Grab `Excubia-Malware-Monitor-x.y.z.zip` from [Releases](https://github.com/ServerWrestler/excubia/releases),
-unzip, and drag `Excubia Malware Monitor.app` to Applications. Releases are ad-hoc signed, so
-macOS blocks the first launch (yes, the Gatekeeper-visibility app has to get
-past Gatekeeper first). To allow it once:
+unzip, and drag `Excubia Malware Monitor.app` to Applications. Releases are signed and
+notarized by Apple.
 
-1. Double-click `Excubia Malware Monitor.app`. macOS reports that it was blocked.
-2. Open **System Settings > Privacy & Security** and scroll to **Security**.
-3. Click **Open Anyway** next to the Excubia message, then confirm.
-
-If you don't see the button, try opening the app again first. After this it
-opens normally.
-
-"Open Anyway" skips Apple's check, so only do it for software you trust.
-Excubia is open source, so you can read the code, or build it yourself (a copy
-you build is not quarantined, so macOS doesn't block it):
+To build it yourself instead:
 
 ```sh
 scripts/make-app.sh <version>   # produces "dist/Excubia Malware Monitor.app" and a zip
