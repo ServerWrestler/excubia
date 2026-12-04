@@ -4,10 +4,6 @@
 
 See what XProtect and Gatekeeper caught on your Macs — malware visibility for Mac fleets.
 
-Formerly **xVigil**. Renamed in December 2026 to avoid confusion with an unrelated product.
-Upgrading from xVigil? See [CHANGELOG.md](CHANGELOG.md): settings carry over,
-but Full Disk Access and Start at login must be granted again.
-
 **A macOS security dashboard.** Apple ships real protection with every Mac
 (XProtect malware scanning, Gatekeeper, quarantine), but it all works in
 silence: scans you never see, verdicts you never read, records buried in
