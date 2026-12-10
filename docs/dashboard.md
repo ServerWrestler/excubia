@@ -91,7 +91,8 @@ whether the clamd daemon is running (fast scans) or scans fall back to
 `clamscan` (slow start), and how old your signature databases are. Stale
 signatures get a warning, because they give false confidence.
 
-Pick folders, scan on demand, or enable the daily/weekly schedule. Findings
+Pick folders, or type a path for ones Finder hides such as `/opt/homebrew`.
+Scan on demand, or enable the daily/weekly schedule. Findings
 stream in live and feed the Detections pane and red shield. Scanning never
 changes your files.
 

@@ -10,12 +10,13 @@ import ExcubiaScan
 @Observable
 final class DashboardModel {
     enum Section: String, Hashable, CaseIterable {
+        // Sidebar order.
         case detections = "Detections"
-        case quarantine = "Quarantine Events"
-        case activity = "XProtect Activity"
         case scan = "On-Demand Scan"
         case fileMonitor = "File Monitor"
         case removed = "Removed Items"
+        case quarantine = "Quarantine Events"
+        case activity = "XProtect Activity"
         case status = "Protection Status"
     }
 
