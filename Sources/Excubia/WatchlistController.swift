@@ -51,11 +51,18 @@ final class WatchlistController {
     private var licenseOrigin: String?
     private var savedLicense: LicenseKeychain.Entry?
     private var licenseLoad: Task<Void, Never>?
+    /// On by default; a stored choice wins.
     var autoRefresh: Bool {
-        didSet { defaults.set(autoRefresh, forKey: Keys.autoRefresh) }
+        didSet {
+            defaults.set(autoRefresh, forKey: Keys.autoRefresh)
+            scheduleChanged()
+        }
     }
     var refreshFrequency: Frequency {
-        didSet { defaults.set(refreshFrequency.rawValue, forKey: Keys.frequency) }
+        didSet {
+            defaults.set(refreshFrequency.rawValue, forKey: Keys.frequency)
+            scheduleChanged()
+        }
     }
     private(set) var lastScheduledRun: Date? {
         didSet { defaults.set(lastScheduledRun, forKey: Keys.lastRun) }
@@ -83,7 +90,7 @@ final class WatchlistController {
         self.monitor = monitor
         self.store = store
         self.remoteURL = defaults.string(forKey: Keys.remoteURL) ?? ""
-        self.autoRefresh = defaults.bool(forKey: Keys.autoRefresh)
+        self.autoRefresh = defaults.object(forKey: Keys.autoRefresh) as? Bool ?? true
         self.refreshFrequency =
             Frequency(rawValue: defaults.string(forKey: Keys.frequency) ?? "") ?? .daily
         self.lastScheduledRun = defaults.object(forKey: Keys.lastRun) as? Date
@@ -103,6 +110,13 @@ final class WatchlistController {
                 try? await Task.sleep(for: Self.tickInterval)
             }
         }
+    }
+
+    /// Turning the schedule on, or shortening it, takes effect now instead
+    /// of at the loop's next wake-up, up to 15 minutes later.
+    private func scheduleChanged() {
+        guard started else { return }
+        Task { await tick() }
     }
 
     private func tick() async {

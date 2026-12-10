@@ -13,7 +13,7 @@ struct FileMonitorPaneView: View {
         Form {
             entriesSection
             remoteSection(watchlist: $watchlist)
-            checkSection
+            checkSection(watchlist: $watchlist)
             if !watchlist.allFindings.isEmpty {
                 resultsSection
             }
@@ -207,14 +207,6 @@ struct FileMonitorPaneView: View {
                 Text(fetchError).font(.caption).foregroundStyle(.red)
             }
 
-            Toggle("Refresh and check automatically", isOn: bindable.autoRefresh)
-            Picker("Frequency", selection: bindable.refreshFrequency) {
-                ForEach(WatchlistController.Frequency.allCases) { frequency in
-                    Text(frequency.label).tag(frequency)
-                }
-            }
-            .disabled(!watchlist.autoRefresh)
-
             Text("Feeds are fetched over HTTPS only and treated as untrusted: entry counts, pattern counts, and pattern sizes are capped, and remote entries can never masquerade as local ones. Fetching a different URL replaces the previous feed's entries. Local entries always survive.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -229,8 +221,16 @@ struct FileMonitorPaneView: View {
 
     // MARK: Check
 
-    private var checkSection: some View {
+    private func checkSection(watchlist bindable: Bindable<WatchlistController>) -> some View {
         Section("Check") {
+            Toggle("Check automatically", isOn: bindable.autoRefresh)
+            Picker("Frequency", selection: bindable.refreshFrequency) {
+                ForEach(WatchlistController.Frequency.allCases) { frequency in
+                    Text(frequency.label).tag(frequency)
+                }
+            }
+            .disabled(!watchlist.autoRefresh)
+
             HStack(spacing: 8) {
                 if watchlist.isChecking {
                     Button(role: .cancel) {
@@ -262,7 +262,7 @@ struct FileMonitorPaneView: View {
             if let checkError = watchlist.checkError {
                 Text(checkError).font(.caption).foregroundStyle(.red)
             }
-            Text("Checks never change your files. Alerting findings light up the menu bar shield.")
+            Text("Automatic checks cover all your entries and download the feed first, if you follow one. They run while Excubia is open. Checks never change your files. Alerting findings light up the menu bar shield.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
