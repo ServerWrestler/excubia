@@ -139,6 +139,21 @@ final class ScanController {
         if !paths.contains(url.path) { paths.append(url.path) }
     }
 
+    /// Adds a typed path, for folders Finder hides such as /opt/homebrew.
+    /// Returns why it couldn't be added, or nil.
+    func addPath(typed text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let expanded = (trimmed as NSString).expandingTildeInPath
+        guard expanded.hasPrefix("/") else { return "Enter a full path, starting with / or ~." }
+        let url = URL(fileURLWithPath: expanded).standardizedFileURL
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            return "Nothing exists at \(url.path)."
+        }
+        addPath(url)
+        return nil
+    }
+
     func removePath(_ path: String) {
         paths.removeAll { $0 == path }
     }

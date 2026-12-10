@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 (2026-12-10)
+
+- **Type a path to scan.** On-Demand Scan accepts typed paths, for folders
+  Finder hides such as `/opt/homebrew`.
+- The dashboard sidebar now lists Detections, On-Demand Scan, File Monitor
+  and Removed Items first.
+
 ## 1.8.0 (2026-12-04)
 
 ### File Monitor

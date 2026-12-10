@@ -7,6 +7,8 @@ struct ScanPaneView: View {
     let model: DashboardModel
     @State private var showingPathPicker = false
     @State private var confirmingStop = false
+    @State private var typedPath = ""
+    @State private var typedPathError: String?
 
     var body: some View {
         @Bindable var scanner = model.scanner
@@ -218,9 +220,28 @@ struct ScanPaneView: View {
                     .disabled(scanner.isScanning)
                 }
             }
+            HStack {
+                TextField("Path", text: $typedPath, prompt: Text("/opt/homebrew"))
+                    .font(.callout.monospaced())
+                    .onSubmit(addTypedPath)
+                    .onChange(of: typedPath) { typedPathError = nil }
+                Button("Add", action: addTypedPath)
+                    .disabled(typedPath.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .disabled(scanner.isScanning)
+            if let typedPathError {
+                Text(typedPathError)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
             Button("Add folder…") { showingPathPicker = true }
                 .disabled(scanner.isScanning)
         }
+    }
+
+    private func addTypedPath() {
+        typedPathError = scanner.addPath(typed: typedPath)
+        if typedPathError == nil { typedPath = "" }
     }
 
     // MARK: Schedule
