@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.1 (2026-12-10)
 
 - **File Monitor checks automatically by default.** The switch is now
   called **Check automatically** and sits under **Check**, since it covers
