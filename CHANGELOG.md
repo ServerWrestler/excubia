@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.1 (2026-12-10)
+
+- **File Monitor checks automatically by default.** The switch is now
+  called **Check automatically** and sits under **Check**, since it covers
+  your own entries as well as a feed's. If you turned it off, it stays off.
+  Turning it on checks right away if a check is due.
+
 ## 1.9.0 (2026-12-10)
 
 - **Type a path to scan.** On-Demand Scan accepts typed paths, for folders

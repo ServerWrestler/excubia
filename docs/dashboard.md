@@ -158,9 +158,15 @@ Each fetch replaces every feed entry, so fetching a different URL swaps one
 feed for another. Entries that stay in the feed keep their integrity
 baselines; entries that leave it lose them, along with any alert they
 raised. **Stop following** clears the feed URL and license key, and removes
-all feed entries. Your local entries are never touched. Checks run on demand or
-hourly/daily; alerts land in Detections like everything else. Excubia can't
-remove files found by File Monitor.
+all feed entries. Your local entries are never touched.
+
+**When checks run.** Click **Check now** at any time. **Check automatically**
+(on unless you turn it off) also checks every entry, yours and the feed's,
+hourly or daily. If you follow a feed, it's downloaded again first. Checks
+only run while Excubia is open, and can start up to 15 minutes after they're
+due. If one is overdue when Excubia opens, it runs right away. Alerts land in
+Detections like everything else. Excubia can't remove files found by File
+Monitor.
 
 ## Removed Items
 
