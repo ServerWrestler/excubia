@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 (2026-12-10)
 
 - **Type a path to scan.** On-Demand Scan accepts typed paths, for folders
   Finder hides such as `/opt/homebrew`.
