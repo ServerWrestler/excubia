@@ -16,6 +16,9 @@ struct ExcubiaApp: App {
         // Before any controller reads its settings: bring over preferences
         // and the watchlist folder from the xVigil name, once.
         LegacyMigration.runIfNeeded()
+        // Before anything touches the network: older versions cached the
+        // feed license key there.
+        NetworkCachePurge.runIfNeeded()
         _model = State(initialValue: ExcubiaModel())
         _updates = State(initialValue: UpdateChecker())
         let monitor = DetectionMonitor()

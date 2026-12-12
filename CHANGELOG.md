@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: feed license keys were saved outside the Keychain.** Versions
+  1.8.0 to 1.10.0 left a copy of the key, and of private feeds, in
+  Excubia's network cache. Feeds are no longer cached, and Excubia deletes
+  the old cache once after you update.
+
 ## 1.10.0 (2026-12-12)
 
 - **Report false positives.** Findings have a **Report false positive…**
