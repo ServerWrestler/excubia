@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1 (2026-12-12)
 
 - **Fixed: feed license keys were saved outside the Keychain.** Versions
   1.8.0 to 1.10.0 left a copy of the key, and of private feeds, in
