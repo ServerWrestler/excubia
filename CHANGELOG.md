@@ -6,6 +6,8 @@
   1.8.0 to 1.10.0 left a copy of the key, and of private feeds, in
   Excubia's network cache. Feeds are no longer cached, and Excubia deletes
   the old cache once after you update.
+- File Monitor now shows Remote source and Check first, then Entries and
+  Results.
 
 ## 1.10.0 (2026-12-12)
 
