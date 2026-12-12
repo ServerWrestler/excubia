@@ -59,9 +59,22 @@ public struct WatchlistFetcher: Sendable {
 
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    public init(session: URLSession = WatchlistFetcher.session) {
         self.session = session
     }
+
+    /// Nothing from a feed fetch is written to disk: the shared session's
+    /// cache would store the license key (the request's Authorization
+    /// header) and private feeds in plain files, outside the Keychain.
+    public static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCredentialStorage = nil
+        return URLSession(configuration: configuration)
+    }()
 
     /// Fetches and validates a feed. Entries come back tagged
     /// `.remote(url:)` regardless of what the feed claims — the feed does
