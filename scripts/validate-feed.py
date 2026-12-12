@@ -29,6 +29,10 @@ def check(path):
         return ["top level must be an object"]
     if doc.get("version") != 1:
         errs.append("version must be 1")
+    if "reportTo" in doc:
+        r = doc["reportTo"]
+        if not isinstance(r, str) or not re.fullmatch(r"(mailto:)?[^@\s?&]+@[^@\s?&/]+\.[^@\s?&/]+|https://\S+", r):
+            errs.append("reportTo must be an email address (mailto:) or an https:// link; Excubia ignores anything else")
     entries = doc.get("entries")
     if not isinstance(entries, list):
         return ["entries must be an array"]

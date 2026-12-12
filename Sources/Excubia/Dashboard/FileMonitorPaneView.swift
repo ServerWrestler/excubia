@@ -4,6 +4,7 @@ import ExcubiaCore
 struct FileMonitorPaneView: View {
     let model: DashboardModel
     @State private var showingAddSheet = false
+    @State private var fileSuggestion: ReportRequest?
     @State private var editingEntry: WatchlistEntry?
     @State private var inspectedEntry: WatchlistEntry?
     @State private var confirmingStopFollowing = false
@@ -29,8 +30,13 @@ struct FileMonitorPaneView: View {
                 model.watchlist.updateEntry(updated)
             }
         }
+        .sheet(item: $fileSuggestion) { request in
+            ReportSheet(request: request, feedContact: watchlist.feedContact)
+        }
         .sheet(item: $inspectedEntry) { entry in
-            WatchlistEntryDetail(entry: entry, state: watchlist.state(for: entry))
+            WatchlistEntryDetail(
+                entry: entry, state: watchlist.state(for: entry),
+                feedContact: watchlist.feedContact)
         }
         #if DEBUG
             .task {
@@ -57,8 +63,15 @@ struct FileMonitorPaneView: View {
             ForEach(watchlist.entries) { entry in
                 entryRow(entry)
             }
-            Button("Add entry…") { showingAddSheet = true }
-                .disabled(watchlist.isChecking)
+            HStack {
+                Button("Add entry…") { showingAddSheet = true }
+                    .disabled(watchlist.isChecking)
+                Spacer()
+                Button("Suggest a file to watch…") {
+                    fileSuggestion = ReportRequest(topic: .suggestedFile(path: "", reason: ""))
+                }
+                .help("Tell the feed's publisher about a file worth watching")
+            }
             if let storeError = watchlist.storeError {
                 Text(storeError).font(.caption).foregroundStyle(.red)
             }
@@ -294,6 +307,16 @@ struct FileMonitorPaneView: View {
                     .foregroundStyle(finding.isAlert ? .red : .secondary)
             }
             Spacer()
+            if finding.isAlert, !entry.source.isLocal {
+                ReportFalsePositiveButton(
+                    finding: Finding(
+                        source: .fileMonitor, date: nil,
+                        title: "\(entry.label): \(finding.reasons.joined(separator: ", "))",
+                        detail: finding.path, path: finding.exists ? finding.path : nil,
+                        watchlistEntryID: entry.id),
+                    watchlist: watchlist)
+                .font(.caption)
+            }
             if finding.exists {
                 Button("Reveal") {
                     NSWorkspace.shared.activateFileViewerSelecting(
@@ -312,7 +335,9 @@ struct FileMonitorPaneView: View {
 private struct WatchlistEntryDetail: View {
     let entry: WatchlistEntry
     let state: WatchlistCheckState?
+    let feedContact: ReportContact?
     @Environment(\.dismiss) private var dismiss
+    @State private var report: ReportRequest?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -389,6 +414,12 @@ private struct WatchlistEntryDetail: View {
             }
             .formStyle(.grouped)
             HStack {
+                if entry.source.isLocal {
+                    Button("Suggest for the feed…") {
+                        report = ReportRequest(topic: .suggestion(entry))
+                    }
+                    .help("Send this entry to the feed's publisher, to add for everyone")
+                }
                 Spacer()
                 Button("Close") { dismiss() }
                     .keyboardShortcut(.defaultAction)
@@ -396,6 +427,9 @@ private struct WatchlistEntryDetail: View {
             .padding()
         }
         .frame(width: 560, height: 560)
+        .sheet(item: $report) { request in
+            ReportSheet(request: request, feedContact: feedContact)
+        }
     }
 }
 

@@ -8,6 +8,7 @@ in **File Monitor**, under **Remote source**, and clicks **Fetch now**.
 ```json
 {
   "version": 1,
+  "reportTo": "mailto:reports@example.com",
   "entries": [
     {
       "id": "0b7e7c52-6f0e-4c1b-9a53-2f1d8c4e7a01",
@@ -37,6 +38,10 @@ in **File Monitor**, under **Remote source**, and clicks **Fetch now**.
 | `trackIntegrity` | `true` detects changed files. Needed for `onChange`. |
 | `contentPatterns` | Regular expressions to look for in text files and plists. |
 | `alertConditions` | `onPresence` (file found), `onAbsence` (file missing), `onChange`, `onMatch` (pattern found), or `onNewFile`. |
+
+`reportTo` is optional: an email address (`mailto:`) or an `https://` page
+where subscribers can report false positives and suggest entries. Without
+it, their reports go to the Excubia project.
 
 A feed can be up to 1 MB, with 200 entries, 32 patterns per entry, and 512
 characters per pattern. Check yours before publishing:

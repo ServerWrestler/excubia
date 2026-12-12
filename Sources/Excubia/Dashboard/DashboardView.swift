@@ -41,7 +41,8 @@ struct DashboardView: View {
             case .detections:
                 if let finding = monitor.findings.first(where: { $0.id == model.selectedFindingID }) {
                     FindingDetailView(
-                        finding: finding, monitor: monitor, removal: model.removal)
+                        finding: finding, monitor: monitor, removal: model.removal,
+                        watchlist: model.watchlist)
                 } else {
                     placeholder(monitor.count == 0
                         ? "No active findings"

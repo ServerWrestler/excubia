@@ -168,6 +168,24 @@ due. If one is overdue when Excubia opens, it runs right away. Alerts land in
 Detections like everything else. Excubia can't remove files found by File
 Monitor.
 
+**Reporting problems.** Think a finding is wrong? Click **Report false
+positive…** on it. Excubia shows the report first, and you can edit it. It
+includes the file's path (with your home folder shown as `~`), its SHA-256,
+and who signed it, but never the file itself. Where it goes depends on what
+flagged the file:
+
+- **File Monitor feed entries:** an email to the feed's publisher, from your
+  mail app
+- **On-Demand Scan:** ClamAV's false-positive form, in your browser. Excubia
+  copies the report so you can paste it in.
+- **XProtect:** Apple has no public form, so Excubia only lets you copy the
+  report
+
+To suggest a file the feed should watch, click **Suggest a file to watch…**
+under Entries, or open one of your own entries and click **Suggest for the
+feed…**. For anything else, choose **Help → Report a Problem…** while the
+dashboard is open. Nothing is sent until you send it.
+
 ## Removed Items
 
 Everything you've removed, with what it was flagged as and where it came from.

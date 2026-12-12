@@ -192,7 +192,7 @@ public struct EventEnricher: Sendable {
 
     // MARK: - Gatekeeper (spctl)
 
-    private static func assess(_ url: URL) -> GatekeeperAssessment? {
+    static func assess(_ url: URL) -> GatekeeperAssessment? {
         let arguments: [String]
         switch url.pathExtension.lowercased() {
         case "app":
@@ -232,7 +232,7 @@ public struct EventEnricher: Sendable {
 
     // MARK: - Code signature (codesign)
 
-    private static func signature(of url: URL) -> CodeSignature {
+    static func signature(of url: URL) -> CodeSignature {
         guard let result = try? Subprocess.run(
             "/usr/bin/codesign", arguments: ["-dv", "--verbose=2", url.path], timeout: 15)
         else {
