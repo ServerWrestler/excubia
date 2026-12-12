@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 (2026-12-12)
 
 - **Report false positives.** Findings have a **Report false positive…**
   button. You see and can edit the report before anything is sent. It goes
