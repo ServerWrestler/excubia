@@ -12,9 +12,9 @@ struct FileMonitorPaneView: View {
     var body: some View {
         @Bindable var watchlist = model.watchlist
         Form {
-            entriesSection
             remoteSection(watchlist: $watchlist)
             checkSection(watchlist: $watchlist)
+            entriesSection
             if !watchlist.allFindings.isEmpty {
                 resultsSection
             }
@@ -56,7 +56,7 @@ struct FileMonitorPaneView: View {
     private var entriesSection: some View {
         Section("Entries") {
             if watchlist.entries.isEmpty {
-                Text("No entries yet. Add a file, folder, or glob pattern to watch — or configure a remote feed below.")
+                Text("No entries yet. Add a file, folder, or glob pattern to watch — or follow a feed under Remote source above.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
