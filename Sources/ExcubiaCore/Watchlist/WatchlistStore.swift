@@ -19,6 +19,24 @@ public enum WatchlistStoreError: Error, LocalizedError {
 struct WatchlistFile: Codable {
     var version: Int
     var entries: [WatchlistEntry]
+    /// Where the feed's publisher takes reports (`mailto:` or `https:`).
+    /// Read leniently: a bad value is dropped instead of failing the feed.
+    var reportTo: String?
+
+    init(version: Int, entries: [WatchlistEntry], reportTo: String? = nil) {
+        self.version = version
+        self.entries = entries
+        self.reportTo = reportTo
+    }
+
+    private enum CodingKeys: String, CodingKey { case version, entries, reportTo }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        version = try container.decode(Int.self, forKey: .version)
+        entries = try container.decode([WatchlistEntry].self, forKey: .entries)
+        reportTo = (try? container.decodeIfPresent(String.self, forKey: .reportTo)) ?? nil
+    }
 }
 
 /// Local persistence for the watchlist: entry configuration and per-entry

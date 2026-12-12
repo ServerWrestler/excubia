@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Report false positives.** Findings have a **Report false positive…**
+  button. You see and can edit the report before anything is sent. It goes
+  to whoever can fix the problem: the feed's publisher by email, or
+  ClamAV's form for scan findings.
+- **Suggest files to watch** from File Monitor, either by path or from
+  one of your own entries.
+- **Help → Report a Problem…** starts an email to the Excubia project.
+- Feeds can name where they take reports with `reportTo`.
+
 ## 1.9.1 (2026-12-10)
 
 - **File Monitor checks automatically by default.** The switch is now

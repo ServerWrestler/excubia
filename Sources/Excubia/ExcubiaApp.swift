@@ -76,6 +76,7 @@ struct ExcubiaApp: App {
                     NSWorkspace.shared.open(
                         URL(string: "https://github.com/ServerWrestler/excubia")!)
                 }
+                Button("Report a Problem…") { ProblemReportMail.open() }
             }
         }
     }

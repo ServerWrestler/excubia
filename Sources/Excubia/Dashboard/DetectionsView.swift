@@ -147,6 +147,7 @@ struct FindingDetailView: View {
     let finding: Finding
     let monitor: DetectionMonitor
     let removal: RemovalController
+    let watchlist: WatchlistController
 
     var body: some View {
         Form {
@@ -160,6 +161,7 @@ struct FindingDetailView: View {
                 Button("Dismiss") { monitor.dismiss(finding) }
                     .help("Hide this finding. Scan and File Monitor findings come back "
                         + "if a later complete pass finds them again after clearing.")
+                ReportFalsePositiveButton(finding: finding, watchlist: watchlist)
             }
             Section("Detail") {
                 Text(finding.detail)

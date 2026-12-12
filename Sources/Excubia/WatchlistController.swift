@@ -64,6 +64,10 @@ final class WatchlistController {
             scheduleChanged()
         }
     }
+    /// Where the followed feed's publisher takes reports, if it says.
+    private(set) var feedContact: ReportContact? {
+        didSet { defaults.set(feedContact?.text, forKey: Keys.reportTo) }
+    }
     private(set) var lastScheduledRun: Date? {
         didSet { defaults.set(lastScheduledRun, forKey: Keys.lastRun) }
     }
@@ -84,6 +88,7 @@ final class WatchlistController {
         static let autoRefresh = "watchlistAutoRefresh"
         static let frequency = "watchlistRefreshFrequency"
         static let lastRun = "watchlistLastScheduledRun"
+        static let reportTo = "watchlistFeedReportTo"
     }
 
     init(monitor: DetectionMonitor, store: WatchlistStore = WatchlistStore()) {
@@ -94,6 +99,7 @@ final class WatchlistController {
         self.refreshFrequency =
             Frequency(rawValue: defaults.string(forKey: Keys.frequency) ?? "") ?? .daily
         self.lastScheduledRun = defaults.object(forKey: Keys.lastRun) as? Date
+        self.feedContact = defaults.string(forKey: Keys.reportTo).flatMap(ReportContact.init)
         loadLocal()
     }
 
@@ -211,7 +217,9 @@ final class WatchlistController {
             if license == nil, !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 throw WatchlistFetchError.licenseMalformed
             }
-            let fetched = try await fetcher.fetch(from: url, license: license)
+            let feed = try await fetcher.fetchFeed(from: url, license: license)
+            let fetched = feed.entries
+            feedContact = feed.reportTo
             // Baselines for feed entries that persist across fetches survive
             // (state is keyed by ID); entries the feed dropped, or every
             // entry of a previous feed, are forgotten.
@@ -261,6 +269,7 @@ final class WatchlistController {
         Task { _ = await LicenseKeychain.save(nil) }
         lastFetch = nil
         fetchError = nil
+        feedContact = nil
         replaceEntries(WatchlistStore.removingRemote(from: entries))
     }
 
@@ -320,6 +329,11 @@ final class WatchlistController {
     }
 
     // MARK: - Pane helpers
+
+    func entry(withID id: UUID?) -> WatchlistEntry? {
+        guard let id else { return nil }
+        return entries.first { $0.id == id }
+    }
 
     func state(for entry: WatchlistEntry) -> WatchlistCheckState? {
         checkState[entry.id]

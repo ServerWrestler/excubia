@@ -69,6 +69,19 @@ public struct WatchlistFetcher: Sendable {
     public func fetch(
         from url: URL, license: FeedLicense? = nil
     ) async throws -> [WatchlistEntry] {
+        try await fetchFeed(from: url, license: license).entries
+    }
+
+    /// A fetched feed: its entries, tagged as remote, and where its
+    /// publisher takes reports.
+    public struct Feed: Sendable {
+        public var entries: [WatchlistEntry]
+        public var reportTo: ReportContact?
+    }
+
+    public func fetchFeed(
+        from url: URL, license: FeedLicense? = nil
+    ) async throws -> Feed {
         guard url.scheme?.lowercased() == "https" else {
             throw WatchlistFetchError.insecureURL(url.absoluteString)
         }
@@ -92,11 +105,12 @@ public struct WatchlistFetcher: Sendable {
 
         let file = try Self.decode(data)
         try Self.validate(file.entries)
-        return file.entries.map { entry in
+        let entries = file.entries.map { entry in
             var tagged = entry
             tagged.source = .remote(url: url.absoluteString)
             return tagged
         }
+        return Feed(entries: entries, reportTo: file.reportTo.flatMap(ReportContact.init))
     }
 
     /// GitHub's page for a file (`github.com/owner/repo/blob/ref/path`) is
